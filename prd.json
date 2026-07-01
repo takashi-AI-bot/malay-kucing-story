@@ -54,6 +54,23 @@
       "priority": 4,
       "passes": true,
       "notes": "Finishing story after layout, visuals, and narration exist."
+    },
+    {
+      "id": "US-005",
+      "title": "Dr Seuss-style whimsical re-theme",
+      "description": "Re-theme the interactive storybook UI into a Dr Seuss-style whimsical look — playful rounded typography, bright per-page palettes, a recurring illustrated mascot character (inline SVG, 3-4 pose variants), and bouncy motion — layered over the existing 15-page narrative without rewriting story text. Touches src/styles.css (:root tokens, bounce easing) and src/main.js (7 existing palette entries in pageArtDirection, new renderMascot() wired into renderCover/renderStoryPage). No new dependencies.",
+      "acceptanceCriteria": [
+        "styles.css defines a rounded/playful font-family stack replacing Georgia as the primary body font (grep confirms no Georgia).",
+        "At least 5 distinct palette entries have unique accent colors and every storyPages entry maps to one via pageArtDirection.",
+        "A reusable mascot render function exists in main.js and is invoked once per rendered scene (16 call sites: cover + 15 pages).",
+        "Scene entry transition/animation uses a bounce/overshoot easing curve distinct from the existing --ease-out token.",
+        "Reduced-motion path still renders mascot and palette styling; only animation/transition is disabled.",
+        "Existing narration toggle and prev/next bounds logic (toggleNarration, clampSceneIndex, setSceneIndex) has zero diff.",
+        "npm run build passes."
+      ],
+      "priority": 5,
+      "passes": true,
+      "notes": "Depends on US-001/US-002 (uses pageArtDirection + scene--variant hooks already in place). One commit for the whole re-theme."
     }
   ]
 }

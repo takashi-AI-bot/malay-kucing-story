@@ -35,3 +35,11 @@ Started: 2026-07-01
 - Learnings:
   - Small, scene-authored reveals make the storybook feel intentional without turning it into a game or diluting the business satire.
 ---
+## 2026-07-02 - US-005
+- Re-themed UI with a rounded/playful font stack (no Georgia), an --ease-bounce token driving scene-panel and mascot entry animation, and a reusable renderMascot() function with 4 SVG pose variants (wave/curious/alert/calm) wired into both renderCover and renderStoryPage.
+- Reused the existing 10-entry scenePalettes/pageArtDirection system (already >= 5 distinct accents) rather than re-authoring palettes.
+- Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
+- Learnings:
+  - Keeping mascot markup pose-mapped off the existing `variant` field avoided adding any new per-page data; theming layered cleanly on top of US-001/US-002 structures.
+  - Reduced-motion coverage just needed `.scene__mascot-wrap` added to the existing `animation: none` media query block; no separate reduced-motion branch was needed since mascot markup itself isn't animation-gated.
+---
