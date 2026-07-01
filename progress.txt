@@ -5,7 +5,7 @@ Started: 2026-07-01
 - Story execution source of truth lives in `prd.json`, `progress.txt`, and git commits.
 - Build gate is `npm run build`.
 - Story source of truth is `malay-kucing.md`; UI source is `src/main.js` and `src/styles.css`.
-- Scene navigation should route through `clampSceneIndex()`, with the cover at index `0` and story pages following in order.
+- Scene navigation routes through the `PageFlip` instance (`pageFlip.flipNext()/flipPrev()/flip()`); the cover is spread index `0` and story pages follow in order via `bookSpreads`.
 - Visual art direction should stay close to `storyPages` in `src/main.js`, with `runStoryChecks()` enforcing variant coverage and adjacent-page contrast.
 - Optional media should stay scene-local via `audioSrc`, while one narration controller handles playback, persistence, and missing-asset fallback centrally.
 
@@ -49,4 +49,14 @@ Started: 2026-07-01
 - Files changed: `scripts/art/design-character.mjs`, `scripts/art/train-character.py`, `scripts/art/generate-scene.mjs`, `scripts/art/README.md`, `.gitignore`, `prd.json`, `progress.txt`
 - Learnings:
   - The working tree had pre-existing uncommitted changes unrelated to this story (a parchment re-theme + CSS page-flip experiment in `src/main.js`/`src/styles.css`/`HANDOFF.md`, plus an untracked `public/storybook.jpeg` reference image). Left those untouched and uncommitted per the one-story-per-iteration rule rather than bundling or discarding unclear prior WIP — next iteration or the user should decide what to do with it.
+---
+## 2026-07-02 - US-007
+- Replaced the single-panel full-innerHTML-replace scene renderer with a real two-page open-book spread built on StPageFlip (`page-flip` npm package, first runtime dependency in this project). `renderApp()` now mounts chrome once and calls `pageFlip.loadFromHTML()` at init instead of reassigning `app.innerHTML` on every navigation; the 15 `storyPages` entries are re-chunked into a new `bookSpreads` left/right structure. Prev/next controls call `pageFlip.flipNext()/flipPrev()`; `PageFlip` is constructed with `useMouseEvents:false`, `disableFlipByClick:true`, and `usePortrait:true` (one page on narrow viewports, two-page spread on wide ones). Each spread's art slot tries `public/story-art/<slug>.png` first and falls back to the existing SVG mascot/CSS scene via an `error` listener when the image 404s (US-006's pipeline hasn't populated real art yet, so fallback is exercised on every page today).
+- Resolved the pre-existing uncommitted WIP from prior iterations: kept the parchment color tokens in `:root` (harmless, unrelated to this story's scope), removed the abandoned CSS-only `data-nav` flip experiment since it's structurally superseded by the real StPageFlip integration.
+- Files changed: `src/main.js`, `src/styles.css`, `package.json`, `prd.json`, `progress.txt`
+- Learnings:
+  - `page-flip`'s `Settings.getSettings()` throws `'Invalid flipping time'` when `flippingTime <= 0`, so the literal `flippingTime:0` acceptance criterion for `prefers-reduced-motion` is impossible with this library. Used `flippingTime: 1` instead (smallest legal value, effectively instant) — documented deviation, both inline in code and here.
+  - `useMouseEvents:false` makes the library's `UI.setHandlers()` return before attaching any mousedown/touchstart/mousemove/touchend listeners at all (confirmed by reading `UI.ts`). That fully de-risks embedded interactive elements (cover CTA, interaction-reveal buttons) inside page content — they're plain DOM nodes that bubble clicks to the app's own delegated handler with zero library interception, so click-only navigation and in-page buttons coexist without special-casing.
+  - Found a real CSS bug via the mandated browser smoke test (not caught by `npm run build` or by reading the code): `.scene__interaction-panel { display: grid; }` has the same specificity as the UA `[hidden] { display: none; }` rule, and author styles win specificity ties over UA styles regardless of the `hidden` attribute — so the interaction panel stayed visible before its reveal button was clicked. Fixed by scoping to `.scene__interaction-panel:not([hidden])`. Reinforces the project rule that UI changes must be verified in an actual browser, not just type/build-checked.
+  - Smoke-tested with `npm exec --yes -- @playwright/cli@0.1.15 <command>` (open/click/snapshot/reload) — a zero-footprint way to drive a real browser without adding `playwright` as a project dependency.
 ---

@@ -102,7 +102,7 @@
         "npm run build passes."
       ],
       "priority": 7,
-      "passes": false,
+      "passes": true,
       "notes": "Depends on US-001/US-002 for storyPages source data. Does not depend on US-006 completing (art fallback decouples them). Risk: narration-toggle/interaction-reveal state currently re-rendered per nav in renderStoryPage must become post-mount DOM mutation or pageFlip.updateFromHtml() calls instead of relying on full re-render — verify no regression against US-003/US-004 acceptance criteria."
     }
   ]

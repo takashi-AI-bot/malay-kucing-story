@@ -1,4 +1,6 @@
 import "./styles.css";
+import "page-flip/src/Style/stPageFlip.css";
+import { PageFlip } from "page-flip";
 
 const NARRATION_STORAGE_KEY = "malay-kucing:narration-enabled";
 const narrationByPage = {
@@ -709,7 +711,7 @@ const pageArtDirection = {
     variant: "ledger",
     layout: "reverse",
     palette: "ember",
-    motifs: ["Tuesday", "Wednesday", "Thursday"],
+    motifs: ["Tuesday", "Wednnesday", "Thursday"],
   },
   11: {
     variant: "threshold",
@@ -832,9 +834,9 @@ const mascotPoses = {
       <ellipse cx="32" cy="36" rx="21" ry="19" fill="var(--scene-accent)" />
       <polygon points="13,20 24,5 27,24" fill="var(--scene-accent)" />
       <polygon points="51,20 40,5 37,24" fill="var(--scene-accent)" />
-      <circle cx="24" cy="35" r="3.2" fill="var(--bg)" />
-      <circle cx="40" cy="35" r="3.2" fill="var(--bg)" />
-      <path d="M28 45 Q32 49 36 45" stroke="var(--bg)" stroke-width="2.4" fill="none" stroke-linecap="round" />
+      <circle cx="24" cy="35" r="3.2" fill="var(--mark)" />
+      <circle cx="40" cy="35" r="3.2" fill="var(--mark)" />
+      <path d="M28 45 Q32 49 36 45" stroke="var(--mark)" stroke-width="2.4" fill="none" stroke-linecap="round" />
       <path d="M12 39 L1 35 M12 43 L1 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
       <path d="M52 39 L63 35 M52 43 L63 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
       <ellipse cx="50" cy="14" rx="5" ry="7" fill="var(--scene-accent)" transform="rotate(24 50 14)" />
@@ -846,9 +848,9 @@ const mascotPoses = {
         <ellipse cx="32" cy="36" rx="21" ry="19" fill="var(--scene-accent)" />
         <polygon points="13,22 22,7 27,25" fill="var(--scene-accent)" />
         <polygon points="51,18 41,10 38,23" fill="var(--scene-accent)" />
-        <circle cx="24" cy="35" r="3.6" fill="var(--bg)" />
-        <circle cx="40" cy="35" r="3.6" fill="var(--bg)" />
-        <path d="M28 45 Q32 47 36 45" stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <circle cx="24" cy="35" r="3.6" fill="var(--mark)" />
+        <circle cx="40" cy="35" r="3.6" fill="var(--mark)" />
+        <path d="M28 45 Q32 47 36 45" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
         <path d="M12 39 L1 36 M12 43 L2 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
         <path d="M52 39 L63 37 M52 43 L62 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
       </g>
@@ -859,9 +861,9 @@ const mascotPoses = {
       <ellipse cx="32" cy="37" rx="21" ry="18" fill="var(--scene-accent)" />
       <polygon points="12,18 24,2 28,23" fill="var(--scene-accent)" />
       <polygon points="52,18 40,2 36,23" fill="var(--scene-accent)" />
-      <circle cx="24" cy="35" r="4.2" fill="var(--bg)" />
-      <circle cx="40" cy="35" r="4.2" fill="var(--bg)" />
-      <path d="M27 46 Q32 43 37 46" stroke="var(--bg)" stroke-width="2.4" fill="none" stroke-linecap="round" />
+      <circle cx="24" cy="35" r="4.2" fill="var(--mark)" />
+      <circle cx="40" cy="35" r="4.2" fill="var(--mark)" />
+      <path d="M27 46 Q32 43 37 46" stroke="var(--mark)" stroke-width="2.4" fill="none" stroke-linecap="round" />
       <path d="M11 38 L0 33 M11 42 L0 45" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
       <path d="M53 38 L64 33 M53 42 L64 45" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
     </svg>
@@ -871,9 +873,9 @@ const mascotPoses = {
       <ellipse cx="32" cy="37" rx="21" ry="18" fill="var(--scene-accent)" />
       <polygon points="14,22 24,9 27,25" fill="var(--scene-accent)" />
       <polygon points="50,22 40,9 37,25" fill="var(--scene-accent)" />
-      <path d="M21 35 Q24 33 27 35" stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" />
-      <path d="M37 35 Q40 33 43 35" stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" />
-      <path d="M28 45 Q32 47 36 45" stroke="var(--bg)" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M21 35 Q24 33 27 35" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M37 35 Q40 33 43 35" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
+      <path d="M28 45 Q32 47 36 45" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
       <path d="M12 39 L2 37 M12 43 L3 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
       <path d="M52 39 L62 37 M52 43 L61 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
     </svg>
@@ -894,19 +896,27 @@ const pageScenes = storyPages.map((page) => ({
   interaction: interactionByPage[page.page] ?? null,
 }));
 const scenes = [coverScene, ...pageScenes];
+const bookSpreads = [
+  { id: coverScene.slug, scene: coverScene, isCover: true },
+  ...pageScenes.map((scene) => ({ id: scene.slug, scene, isCover: false })),
+];
+
 const app = document.querySelector("#app");
 const state = {
-  sceneIndex: 0,
+  spreadIndex: 0,
   narrationEnabled: readNarrationPreference(),
   narrationStatus: "off",
   activeAudio: null,
   revealedScenes: new Set(),
 };
 
+let pageFlip = null;
+
 runStoryChecks();
+renderApp();
+initBook();
 app.addEventListener("click", handleAppClick);
 window.addEventListener("keydown", handleKeydown);
-renderApp();
 void syncNarration();
 
 function runStoryChecks() {
@@ -984,26 +994,122 @@ function runStoryChecks() {
     throw new Error("Narration coverage should include audio and text-only pages.");
   }
 
-  if (clampSceneIndex(-1) !== 0 || clampSceneIndex(scenes.length) !== scenes.length - 1) {
-    throw new Error("Scene navigation bounds are misconfigured.");
+  if (bookSpreads.length !== scenes.length) {
+    throw new Error("Book spreads must map one-to-one with cover plus story pages.");
   }
 }
 
-function clampSceneIndex(index) {
-  return Math.min(Math.max(index, 0), scenes.length - 1);
+function renderApp() {
+  app.innerHTML = `
+    <main class="app-shell">
+      <div class="book-frame">
+        <div id="book" class="book"></div>
+      </div>
+      <footer class="app-controls">
+        <div class="app-controls__meta">
+          <p class="app-controls__status" data-role="status"></p>
+          <div class="app-controls__narration">
+            <button
+              type="button"
+              class="narration-button"
+              data-toggle-narration
+              aria-pressed="false"
+            ></button>
+            <p class="app-controls__narration-note" data-role="narration-note"></p>
+          </div>
+        </div>
+        <nav class="app-controls__nav" aria-label="Story navigation">
+          <button type="button" class="nav-button nav-button--ghost" data-step="-1">Previous</button>
+          <button type="button" class="nav-button" data-step="1">Next</button>
+        </nav>
+      </footer>
+    </main>
+  `;
 }
 
-function setSceneIndex(index) {
-  const nextIndex = clampSceneIndex(index);
+function initBook() {
+  const bookEl = document.getElementById("book");
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (nextIndex === state.sceneIndex) {
+  pageFlip = new PageFlip(bookEl, {
+    width: 380,
+    height: 560,
+    size: "stretch",
+    minWidth: 260,
+    maxWidth: 620,
+    minHeight: 380,
+    maxHeight: 860,
+    usePortrait: true,
+    useMouseEvents: false,
+    disableFlipByClick: true,
+    showCover: false,
+    // page-flip throws on flippingTime <= 0, so reduced motion uses the
+    // smallest legal value instead of a literal 0 to keep the flip instant.
+    flippingTime: prefersReducedMotion ? 1 : 620,
+  });
+
+  pageFlip.on("flip", (event) => {
+    handleFlip(Number(event.data));
+  });
+
+  pageFlip.loadFromHTML(buildPageElements());
+  attachArtFallbackHandling();
+  updateChrome();
+}
+
+function buildPageElements() {
+  const elements = [];
+
+  bookSpreads.forEach((spread, spreadIndex) => {
+    const left = document.createElement("div");
+    left.className = "book-page book-page--left";
+    left.dataset.spread = String(spreadIndex);
+    left.innerHTML = renderLeftPageContent(spread);
+    elements.push(left);
+
+    const right = document.createElement("div");
+    right.className = "book-page book-page--right";
+    right.dataset.spread = String(spreadIndex);
+    right.innerHTML = renderRightPageContent(spread);
+    elements.push(right);
+  });
+
+  return elements;
+}
+
+function handleFlip(pageIndex) {
+  const spreadIndex = Math.floor(pageIndex / 2);
+
+  if (spreadIndex === state.spreadIndex) {
+    updateChrome();
     return;
   }
 
   stopActiveAudio();
-  state.sceneIndex = nextIndex;
-  renderApp();
+  state.spreadIndex = spreadIndex;
+  updateChrome();
   void syncNarration();
+}
+
+function stepSpread(delta) {
+  if (!pageFlip) {
+    return;
+  }
+
+  if (delta > 0) {
+    pageFlip.flipNext();
+  } else {
+    pageFlip.flipPrev();
+  }
+}
+
+function jumpToSpread(spreadIndex) {
+  if (!pageFlip) {
+    return;
+  }
+
+  const clamped = Math.min(Math.max(spreadIndex, 0), bookSpreads.length - 1);
+  pageFlip.flip(clamped * 2);
 }
 
 function handleAppClick(event) {
@@ -1021,129 +1127,152 @@ function handleAppClick(event) {
     return;
   }
 
-  const jumpButton = event.target.closest("[data-jump]");
+  const jumpButton = event.target.closest("[data-jump-spread]");
 
   if (jumpButton) {
-    setSceneIndex(Number(jumpButton.dataset.jump));
+    jumpToSpread(Number(jumpButton.dataset.jumpSpread));
     return;
   }
 
   const stepButton = event.target.closest("[data-step]");
 
   if (stepButton) {
-    setSceneIndex(state.sceneIndex + Number(stepButton.dataset.step));
+    stepSpread(Number(stepButton.dataset.step));
   }
 }
 
 function handleKeydown(event) {
   if (event.key === "ArrowLeft") {
-    setSceneIndex(state.sceneIndex - 1);
+    stepSpread(-1);
   }
 
   if (event.key === "ArrowRight") {
-    setSceneIndex(state.sceneIndex + 1);
+    stepSpread(1);
   }
 }
 
-function renderApp() {
-  const scene = scenes[state.sceneIndex];
-  const isFirstScene = state.sceneIndex === 0;
-  const isLastScene = state.sceneIndex === scenes.length - 1;
-  const progressValue = state.sceneIndex / (scenes.length - 1);
-  const statusLabel = isFirstScene
+function updateChrome() {
+  const spread = bookSpreads[state.spreadIndex];
+  const scene = spread.scene;
+  const statusLabel = spread.isCover
     ? `Cover · ${storyPages.length} story pages`
     : `Page ${scene.page} of ${storyPages.length}`;
   const narrationCopy = getNarrationCopy(scene);
+  const pageIndex = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
+  const totalPages = pageFlip ? pageFlip.getPageCount() : bookSpreads.length * 2;
 
-  app.innerHTML = `
-    <main class="app-shell">
-      <section
-        class="scene scene--${scene.kind} ${scene.variant ? `scene--variant-${scene.variant}` : ""} ${
-          scene.layout ? `scene--layout-${scene.layout}` : ""
-        }"
-        data-scene="${escapeHtml(scene.slug)}"
-        ${renderSceneStyle(scene)}
-      >
-        <div class="scene__panel">
-          <div class="scene__progress" aria-hidden="true">
-            <span style="transform: scaleX(${progressValue});"></span>
-          </div>
-          ${
-            scene.kind === "cover"
-              ? renderCover(scene)
-              : renderStoryPage(scene, statusLabel)
-          }
-          <footer class="scene__footer">
-            <div class="scene__meta">
-              <p class="scene__status">${escapeHtml(statusLabel)}</p>
-              <div class="scene__narration">
-                <button
-                  type="button"
-                  class="narration-button ${state.narrationEnabled ? "narration-button--on" : ""}"
-                  data-toggle-narration
-                  aria-pressed="${String(state.narrationEnabled)}"
-                >
-                  ${escapeHtml(narrationCopy.buttonLabel)}
-                </button>
-                <p class="scene__narration-note">${escapeHtml(narrationCopy.note)}</p>
-              </div>
-            </div>
-            <nav class="scene__nav" aria-label="Story navigation">
-              <button type="button" class="nav-button nav-button--ghost" data-step="-1" ${
-                isFirstScene ? "disabled" : ""
-              }>
-                ${isFirstScene ? "At Cover" : "Previous"}
-              </button>
-              <button type="button" class="nav-button" data-step="1" ${
-                isLastScene ? "disabled" : ""
-              }>
-                ${isFirstScene ? "Open Story" : isLastScene ? "At Ending" : "Next"}
-              </button>
-            </nav>
-          </footer>
+  const statusEl = app.querySelector('[data-role="status"]');
+  if (statusEl) {
+    statusEl.textContent = statusLabel;
+  }
+
+  const narrationButton = app.querySelector("[data-toggle-narration]");
+  if (narrationButton) {
+    narrationButton.textContent = narrationCopy.buttonLabel;
+    narrationButton.classList.toggle("narration-button--on", state.narrationEnabled);
+    narrationButton.setAttribute("aria-pressed", String(state.narrationEnabled));
+  }
+
+  const narrationNote = app.querySelector('[data-role="narration-note"]');
+  if (narrationNote) {
+    narrationNote.textContent = narrationCopy.note;
+  }
+
+  const prevButton = app.querySelector('[data-step="-1"]');
+  if (prevButton) {
+    prevButton.disabled = pageIndex <= 0;
+    prevButton.textContent = pageIndex <= 0 ? "At Cover" : "Previous";
+  }
+
+  const nextButton = app.querySelector('[data-step="1"]');
+  if (nextButton) {
+    const isLast = pageIndex >= totalPages - 1;
+    nextButton.disabled = isLast;
+    nextButton.textContent = isLast ? "At Ending" : "Next";
+  }
+}
+
+function renderLeftPageContent(spread) {
+  const scene = spread.scene;
+  const tabLabel = spread.isCover ? "Cover" : String(scene.page).padStart(2, "0");
+
+  return `
+    <div
+      class="book-page__inner book-page__inner--art ${scene.variant ? `scene--variant-${scene.variant}` : ""}"
+      data-scene="${escapeHtml(scene.slug)}"
+      ${renderSceneStyle(scene)}
+    >
+      <p class="book-page__tab">${escapeHtml(tabLabel)}</p>
+      ${renderArtSlot(scene)}
+    </div>
+  `;
+}
+
+function renderRightPageContent(spread) {
+  const scene = spread.scene;
+
+  if (spread.isCover) {
+    return `
+      <div class="book-page__inner book-page__inner--text">
+        <header class="scene__header scene__header--cover">
+          <p class="scene__label">${escapeHtml(scene.label)}</p>
+          <h1 class="scene__title">${escapeHtml(scene.title)}</h1>
+          <p class="scene__lede">${escapeHtml(scene.summary)}</p>
+          <p class="scene__detail">${escapeHtml(scene.detail)}</p>
+        </header>
+        <div class="scene__actions">
+          <button type="button" class="nav-button" data-jump-spread="1">Begin Page 1</button>
         </div>
-      </section>
-    </main>
-  `;
-}
-
-function renderCover(scene) {
-  return `
-    <header class="scene__header scene__header--cover">
-      ${renderMascot(scene)}
-      <p class="scene__label">${escapeHtml(scene.label)}</p>
-      <h1 class="scene__title">${escapeHtml(scene.title)}</h1>
-      <p class="scene__lede">${escapeHtml(scene.summary)}</p>
-      <p class="scene__detail">${escapeHtml(scene.detail)}</p>
-      <div class="scene__actions">
-        <button type="button" class="nav-button" data-jump="1">Begin Page 1</button>
       </div>
-    </header>
-  `;
-}
+    `;
+  }
 
-function renderStoryPage(scene, statusLabel) {
   return `
-    <article class="scene__story" aria-label="${escapeHtml(statusLabel)}">
+    <div class="book-page__inner book-page__inner--text" ${renderSceneStyle(scene)}>
       <header class="scene__header">
-        ${renderMascot(scene)}
         <p class="scene__label">Story Page ${scene.page}</p>
         <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
       </header>
-      <div class="scene__frame">
-        <aside class="scene__stage" aria-label="Scene direction">
-          <p class="scene__stage-index">${String(scene.page).padStart(2, "0")}</p>
-          <ul class="scene__motifs">
-            ${scene.motifs.map((motif) => `<li>${escapeHtml(motif)}</li>`).join("")}
-          </ul>
-        </aside>
-        <div class="scene__body">
-          ${scene.blocks.map(renderBlock).join("")}
-        </div>
+      <div class="scene__body">
+        ${scene.blocks.map(renderBlock).join("")}
       </div>
       ${renderSceneInteraction(scene)}
-    </article>
+    </div>
   `;
+}
+
+function renderArtSlot(scene) {
+  const motifs = Array.isArray(scene.motifs)
+    ? `<ul class="scene__motifs">${scene.motifs.map((motif) => `<li>${escapeHtml(motif)}</li>`).join("")}</ul>`
+    : "";
+
+  return `
+    <div class="scene-art">
+      <img
+        class="scene-art__image"
+        src="/story-art/${encodeURIComponent(scene.slug)}.png"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <div class="scene-art__fallback">
+        ${renderMascot(scene)}
+        ${motifs}
+      </div>
+    </div>
+  `;
+}
+
+function attachArtFallbackHandling() {
+  document.querySelectorAll(".scene-art__image").forEach((img) => {
+    img.addEventListener(
+      "error",
+      () => {
+        img.closest(".scene-art")?.classList.add("scene-art--fallback");
+      },
+      { once: true },
+    );
+  });
 }
 
 function renderSceneInteraction(scene) {
@@ -1155,7 +1284,10 @@ function renderSceneInteraction(scene) {
   const panelId = `scene-reveal-${scene.page}`;
 
   return `
-    <section class="scene__interaction ${isRevealed ? "scene__interaction--revealed" : ""}">
+    <section
+      class="scene__interaction ${isRevealed ? "scene__interaction--revealed" : ""}"
+      data-interaction-page="${scene.page}"
+    >
       <div class="scene__interaction-copy">
         <p class="scene__interaction-kicker">${escapeHtml(scene.interaction.kicker)}</p>
         <p class="scene__interaction-prompt">${escapeHtml(scene.interaction.prompt)}</p>
@@ -1223,7 +1355,7 @@ function hasSceneAudio(scene) {
 function toggleNarration() {
   state.narrationEnabled = !state.narrationEnabled;
   writeNarrationPreference(state.narrationEnabled);
-  renderApp();
+  updateChrome();
   void syncNarration();
 }
 
@@ -1234,11 +1366,35 @@ function toggleSceneReveal(page) {
     state.revealedScenes.add(page);
   }
 
-  renderApp();
+  updateInteractionPanel(page);
+}
+
+function updateInteractionPanel(page) {
+  const section = document.querySelector(`[data-interaction-page="${page}"]`);
+
+  if (!section) {
+    return;
+  }
+
+  const isRevealed = state.revealedScenes.has(page);
+  const interaction = interactionByPage[page];
+  const button = section.querySelector("[data-toggle-scene-reveal]");
+  const panel = section.querySelector(".scene__interaction-panel");
+
+  section.classList.toggle("scene__interaction--revealed", isRevealed);
+
+  if (button) {
+    button.textContent = isRevealed ? "Hide cue" : interaction.buttonLabel;
+    button.setAttribute("aria-expanded", String(isRevealed));
+  }
+
+  if (panel) {
+    panel.toggleAttribute("hidden", !isRevealed);
+  }
 }
 
 async function syncNarration() {
-  const scene = scenes[state.sceneIndex];
+  const scene = bookSpreads[state.spreadIndex].scene;
 
   stopActiveAudio();
 
@@ -1310,13 +1466,8 @@ function stopActiveAudio() {
 }
 
 function updateNarrationStatus(status) {
-  if (state.narrationStatus === status) {
-    renderApp();
-    return;
-  }
-
   state.narrationStatus = status;
-  renderApp();
+  updateChrome();
 }
 
 function getNarrationCopy(scene) {
