@@ -8,6 +8,32 @@ const narrationByPage = {
   11: "/audio/page-11.m4a",
   15: "/audio/page-15.m4a",
 };
+const interactionByPage = {
+  3: {
+    kicker: "Bill Cue",
+    prompt: "Lift the bill and make its terms explicit before the room turns on him.",
+    buttonLabel: "Lift the bill",
+    revealedTitle: "The Bar's Terms",
+    revealedLines: ["Solve, leave unchanged.", "Fail, become what you hide."],
+    revealedNote: "Falco clears the page in one stroke. He does not.",
+  },
+  8: {
+    kicker: "Pressure Cue",
+    prompt: "Force Ann G's fog into a plain answer and hold the line there.",
+    buttonLabel: "Force the answer",
+    revealedTitle: "What Breaks The Fog",
+    revealedLines: ["Yes.", "No.", "Anything else is stalling."],
+    revealedNote: "The win is refusing the spiral, not out-talking it.",
+  },
+  13: {
+    kicker: "Choice Cue",
+    prompt: "Take the final answer and lock the story on the version of himself he keeps.",
+    buttonLabel: "Take the answer",
+    revealedTitle: "The Ending He Chooses",
+    revealedLines: ["I stay."],
+    revealedNote: "He keeps the sharper self instead of the safer one.",
+  },
+};
 
 const coverScene = {
   kind: "cover",
@@ -795,6 +821,7 @@ const pageScenes = storyPages.map((page) => ({
   ...page,
   ...pageArtDirection[page.page],
   audioSrc: narrationByPage[page.page] ?? null,
+  interaction: interactionByPage[page.page] ?? null,
 }));
 const scenes = [coverScene, ...pageScenes];
 const app = document.querySelector("#app");
@@ -803,6 +830,7 @@ const state = {
   narrationEnabled: readNarrationPreference(),
   narrationStatus: "off",
   activeAudio: null,
+  revealedScenes: new Set(),
 };
 
 runStoryChecks();
@@ -843,16 +871,43 @@ function runStoryChecks() {
   const audioFieldsAreValid = pageScenes.every(
     (scene) => scene.audioSrc === null || typeof scene.audioSrc === "string",
   );
+  const interactiveSceneCount = pageScenes.filter((scene) => scene.interaction).length;
+  const interactiveScenesAreValid = pageScenes.every((scene) => {
+    if (!scene.interaction) {
+      return true;
+    }
+
+    return (
+      typeof scene.interaction.kicker === "string" &&
+      typeof scene.interaction.prompt === "string" &&
+      typeof scene.interaction.buttonLabel === "string" &&
+      typeof scene.interaction.revealedTitle === "string" &&
+      Array.isArray(scene.interaction.revealedLines) &&
+      scene.interaction.revealedLines.length > 0 &&
+      scene.interaction.revealedLines.every((line) => typeof line === "string" && line.length > 0) &&
+      typeof scene.interaction.revealedNote === "string"
+    );
+  });
   const narrationCoverageIsIntentional =
     pageScenes.some((scene) => hasSceneAudio(scene)) &&
     pageScenes.some((scene) => !hasSceneAudio(scene));
 
-  if (!pagesAreSequential || !allPagesHaveBlocks || !allPagesHaveArtDirection || !audioFieldsAreValid) {
+  if (
+    !pagesAreSequential ||
+    !allPagesHaveBlocks ||
+    !allPagesHaveArtDirection ||
+    !audioFieldsAreValid ||
+    !interactiveScenesAreValid
+  ) {
     throw new Error("Story scene data is incomplete.");
   }
 
   if (distinctVariantCount < 5 || !adjacentPagesStayDistinct) {
     throw new Error("Visual scene direction is underspecified.");
+  }
+
+  if (interactiveSceneCount < 3) {
+    throw new Error("Interaction cues should cover at least three scenes.");
   }
 
   if (!narrationCoverageIsIntentional) {
@@ -886,6 +941,13 @@ function handleAppClick(event) {
 
   if (narrationButton) {
     toggleNarration();
+    return;
+  }
+
+  const interactionButton = event.target.closest("[data-toggle-scene-reveal]");
+
+  if (interactionButton) {
+    toggleSceneReveal(Number(interactionButton.dataset.toggleSceneReveal));
     return;
   }
 
@@ -1007,7 +1069,44 @@ function renderStoryPage(scene, statusLabel) {
           ${scene.blocks.map(renderBlock).join("")}
         </div>
       </div>
+      ${renderSceneInteraction(scene)}
     </article>
+  `;
+}
+
+function renderSceneInteraction(scene) {
+  if (!scene.interaction) {
+    return "";
+  }
+
+  const isRevealed = state.revealedScenes.has(scene.page);
+  const panelId = `scene-reveal-${scene.page}`;
+
+  return `
+    <section class="scene__interaction ${isRevealed ? "scene__interaction--revealed" : ""}">
+      <div class="scene__interaction-copy">
+        <p class="scene__interaction-kicker">${escapeHtml(scene.interaction.kicker)}</p>
+        <p class="scene__interaction-prompt">${escapeHtml(scene.interaction.prompt)}</p>
+      </div>
+      <button
+        type="button"
+        class="scene__interaction-button"
+        data-toggle-scene-reveal="${scene.page}"
+        aria-controls="${panelId}"
+        aria-expanded="${String(isRevealed)}"
+      >
+        ${escapeHtml(isRevealed ? "Hide cue" : scene.interaction.buttonLabel)}
+      </button>
+      <div class="scene__interaction-panel" id="${panelId}" ${isRevealed ? "" : "hidden"}>
+        <p class="scene__interaction-title">${escapeHtml(scene.interaction.revealedTitle)}</p>
+        <div class="scene__interaction-lines">
+          ${scene.interaction.revealedLines
+            .map((line) => `<p>${escapeHtml(line)}</p>`)
+            .join("")}
+        </div>
+        <p class="scene__interaction-note">${escapeHtml(scene.interaction.revealedNote)}</p>
+      </div>
+    </section>
   `;
 }
 
@@ -1054,6 +1153,16 @@ function toggleNarration() {
   writeNarrationPreference(state.narrationEnabled);
   renderApp();
   void syncNarration();
+}
+
+function toggleSceneReveal(page) {
+  if (state.revealedScenes.has(page)) {
+    state.revealedScenes.delete(page);
+  } else {
+    state.revealedScenes.add(page);
+  }
+
+  renderApp();
 }
 
 async function syncNarration() {

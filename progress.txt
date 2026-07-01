@@ -28,3 +28,10 @@ Started: 2026-07-01
 - Learnings:
   - Keeping audio optional at the scene-data layer makes it easy to mix narrated and text-only pages without branching the renderer.
 ---
+## 2026-07-01 - US-004
+- Added scene-specific reveal cues on pages 3, 8, and 13, tightened mobile control sizing and layout behavior, and preserved reduced-motion behavior for the finishing pass.
+- Manual smoke validation passed on desktop and mobile against the local preview build.
+- Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`, `HANDOFF.md`
+- Learnings:
+  - Small, scene-authored reveals make the storybook feel intentional without turning it into a game or diluting the business satire.
+---

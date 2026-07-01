@@ -285,6 +285,100 @@ button:focus-visible {
   margin-top: 18px;
 }
 
+.scene__interaction {
+  margin-top: 28px;
+  padding: 20px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.035);
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  animation: content-enter 560ms 150ms var(--ease-out) both;
+}
+
+.scene__interaction--revealed {
+  border-color: var(--scene-accent-soft);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.015)),
+    rgba(255, 255, 255, 0.035);
+}
+
+.scene__interaction-copy {
+  display: grid;
+  gap: 8px;
+}
+
+.scene__interaction-kicker,
+.scene__interaction-prompt,
+.scene__interaction-title,
+.scene__interaction-note,
+.scene__interaction-lines p {
+  margin: 0;
+}
+
+.scene__interaction-kicker {
+  color: var(--scene-accent);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.scene__interaction-prompt,
+.scene__interaction-note {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.scene__interaction-button {
+  min-width: 164px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out);
+}
+
+.scene__interaction-button:hover {
+  transform: translateY(-2px);
+  border-color: var(--scene-accent);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.scene__interaction-panel {
+  grid-column: 1 / -1;
+  padding-top: 2px;
+  display: grid;
+  gap: 12px;
+}
+
+.scene__interaction-title {
+  color: var(--ink);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.scene__interaction-lines {
+  display: grid;
+  gap: 8px;
+}
+
+.scene__interaction-lines p {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--scene-accent-soft);
+  color: var(--scene-accent-bright);
+}
+
 .scene__quote {
   padding: 18px 20px;
   color: var(--ink);
@@ -330,7 +424,7 @@ button:focus-visible {
 }
 
 .narration-button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 9px 16px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
@@ -584,6 +678,11 @@ button:focus-visible {
     flex-direction: column;
   }
 
+  .scene__interaction {
+    grid-template-columns: 1fr;
+    padding: 18px;
+  }
+
   .scene__narration {
     align-items: flex-start;
     flex-direction: column;
@@ -597,6 +696,7 @@ button:focus-visible {
     width: 100%;
   }
 
+  .scene__interaction-button,
   .nav-button {
     width: 100%;
   }
@@ -606,16 +706,19 @@ button:focus-visible {
   .scene__panel,
   .scene__header--cover,
   .scene__stage,
-  .scene__body {
+  .scene__body,
+  .scene__interaction {
     animation: none;
   }
 
   .scene__progress span,
+  .scene__interaction-button,
   .narration-button,
   .nav-button {
     transition: opacity 150ms linear;
   }
 
+  .scene__interaction-button:hover,
   .narration-button:hover,
   .nav-button:hover:not(:disabled) {
     transform: none;

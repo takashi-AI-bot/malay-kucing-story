@@ -52,7 +52,7 @@
         "Manual smoke checks are completed and npm run build passes."
       ],
       "priority": 4,
-      "passes": false,
+      "passes": true,
       "notes": "Finishing story after layout, visuals, and narration exist."
     }
   ]
