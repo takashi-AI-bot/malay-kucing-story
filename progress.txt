@@ -43,3 +43,10 @@ Started: 2026-07-01
   - Keeping mascot markup pose-mapped off the existing `variant` field avoided adding any new per-page data; theming layered cleanly on top of US-001/US-002 structures.
   - Reduced-motion coverage just needed `.scene__mascot-wrap` added to the existing `animation: none` media query block; no separate reduced-motion branch was needed since mascot markup itself isn't animation-gated.
 ---
+## 2026-07-02 - US-006
+- Added an offline art pipeline (`scripts/art/design-character.mjs`, `train-character.py`, `generate-scene.mjs`) that generates an 8-image FLUX-schnell candidate batch for the "Malay Kucing" character, dreambooth fine-tunes on the first 3 candidates (deterministic, no human review) with a unique token, and generates per-slug scene PNGs into `public/story-art/`. All three scripts shell out to a local `mlx-examples/flux` clone via `FLUX_REPO`; zero runtime/dev npm or pip dependency was added to this repo.
+- Added `art-src/` and `public/story-art/` to `.gitignore` since they're generated artifacts, not source; `npm run build` passes with both directories absent.
+- Files changed: `scripts/art/design-character.mjs`, `scripts/art/train-character.py`, `scripts/art/generate-scene.mjs`, `scripts/art/README.md`, `.gitignore`, `prd.json`, `progress.txt`
+- Learnings:
+  - The working tree had pre-existing uncommitted changes unrelated to this story (a parchment re-theme + CSS page-flip experiment in `src/main.js`/`src/styles.css`/`HANDOFF.md`, plus an untracked `public/storybook.jpeg` reference image). Left those untouched and uncommitted per the one-story-per-iteration rule rather than bundling or discarding unclear prior WIP — next iteration or the user should decide what to do with it.
+---

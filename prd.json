@@ -71,6 +71,39 @@
       "priority": 5,
       "passes": true,
       "notes": "Depends on US-001/US-002 (uses pageArtDirection + scene--variant hooks already in place). One commit for the whole re-theme."
+    },
+    {
+      "id": "US-006",
+      "title": "Local character-consistent art pipeline",
+      "description": "Offline dev-script pipeline that designs and locks a visual character for Malay Kucing, then generates scene illustrations from it, using local FLUX (mlx-examples/flux) on-device. Zero API key, zero runtime dependency added to the shipped site. Reference image (public/storybook.jpeg) is a style/layout reference only; the Malay Kucing story characters (Falco, Ann G, the half-cat transformation) have no prior visual design and must be designed before any fine-tune can run.",
+      "acceptanceCriteria": [
+        "scripts/art/design-character.mjs generates an 8-image candidate batch from one fixed character prompt into art-src/character-candidates/.",
+        "scripts/art/train-character.py fine-tunes FLUX-schnell (dreambooth) on the first 3 candidates from art-src/character-candidates/ (deterministic selection, no human review) with a unique token, checkpointed to art-src/malaykucing-lora/.",
+        "scripts/art/generate-scene.mjs takes a story page slug + prompt and writes a PNG to public/story-art/<slug>.png using the fine-tuned adapter.",
+        "package.json dependencies (runtime) has zero new entries; FLUX tooling lives in devDependencies or a standalone Python venv only.",
+        "npm run build passes with zero files present in public/story-art/ (pipeline is optional at build time)."
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": "Decoupled from US-007 by design: US-007 falls back to existing SVG/CSS visuals when public/story-art/<slug>.png is absent. Local generation on 16GB M2 — use --quantize. Long-running (GB weight download + ~20-60min fine-tune) — run as a background/offline step, not inline in a build. Character selection is auto-picked (first 3 candidates, no human review) per explicit user choice to run this unattended via ralph — quality of the locked character design is not human-curated."
+    },
+    {
+      "id": "US-007",
+      "title": "Two-column open-book spread (StPageFlip)",
+      "description": "Replace the single-panel scene renderer with a real two-page open-book spread using StPageFlip (npm page-flip, first runtime dependency in this project), split-narrative pagination across left/right pages, and click-only navigation (no drag/swipe, matching the existing interaction decision). Requires inverting renderApp() from full-innerHTML-replace to mount-once via pageFlip.loadFromHTML().",
+      "acceptanceCriteria": [
+        "page-flip is added to package.json dependencies; npm install and npm run build succeed.",
+        "renderApp() mounts all spreads once via pageFlip.loadFromHTML() at init; grep confirms no app.innerHTML = inside setSceneIndex.",
+        "storyPages content is re-chunked into a new bookSpreads structure (left/right page pairs, continuous text flow) derived from the existing 15 storyPages entries.",
+        "Prev/next controls call pageFlip.flipNext()/flipPrev(); PageFlip is constructed with useMouseEvents:false and disableFlipByClick:true.",
+        "PageFlip is constructed with usePortrait:true so narrow viewports show one page and wide viewports show a two-page spread.",
+        "Each spread's art slot renders public/story-art/<slug>.png when present and falls back to the existing SVG mascot/CSS scene when absent.",
+        "prefers-reduced-motion sets flippingTime:0 on the PageFlip instance while spread layout and navigation remain functional.",
+        "npm run build passes."
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Depends on US-001/US-002 for storyPages source data. Does not depend on US-006 completing (art fallback decouples them). Risk: narration-toggle/interaction-reveal state currently re-rendered per nav in renderStoryPage must become post-mount DOM mutation or pageFlip.updateFromHtml() calls instead of relying on full re-render — verify no regression against US-003/US-004 acceptance criteria."
     }
   ]
 }

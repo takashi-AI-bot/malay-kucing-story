@@ -3,3 +3,5 @@ dist
 .DS_Store
 __pycache__
 *.pyc
+art-src
+public/story-art
