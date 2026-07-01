@@ -39,7 +39,7 @@
         "Missing audio assets do not break story navigation or rendering."
       ],
       "priority": 3,
-      "passes": false,
+      "passes": true,
       "notes": "Use static/pre-generated audio only. No live Kokoro inference in the browser."
     },
     {

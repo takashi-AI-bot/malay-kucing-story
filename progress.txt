@@ -7,6 +7,7 @@ Started: 2026-07-01
 - Story source of truth is `malay-kucing.md`; UI source is `src/main.js` and `src/styles.css`.
 - Scene navigation should route through `clampSceneIndex()`, with the cover at index `0` and story pages following in order.
 - Visual art direction should stay close to `storyPages` in `src/main.js`, with `runStoryChecks()` enforcing variant coverage and adjacent-page contrast.
+- Optional media should stay scene-local via `audioSrc`, while one narration controller handles playback, persistence, and missing-asset fallback centrally.
 
 ---
 ## 2026-07-01 - US-001
@@ -20,4 +21,10 @@ Started: 2026-07-01
 - Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
 - Learnings:
   - Art direction metadata is easier to keep coherent when it is validated alongside scene bounds and page sequencing.
+---
+## 2026-07-01 - US-003
+- Implemented a visible narration toggle, session-persisted audio preference, resilient page-audio playback, and static narration samples on selected scenes while keeping no-audio pages readable.
+- Files changed: `src/main.js`, `src/styles.css`, `public/audio/page-01.m4a`, `public/audio/page-04.m4a`, `public/audio/page-07.m4a`, `public/audio/page-11.m4a`, `public/audio/page-15.m4a`, `prd.json`, `progress.txt`
+- Learnings:
+  - Keeping audio optional at the scene-data layer makes it easy to mix narrated and text-only pages without branching the renderer.
 ---

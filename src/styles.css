@@ -311,10 +311,52 @@ button:focus-visible {
   gap: 16px;
 }
 
+.scene__meta {
+  display: grid;
+  gap: 12px;
+}
+
 .scene__status {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
+}
+
+.scene__narration {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.narration-button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out);
+}
+
+.narration-button:hover {
+  transform: translateY(-1px);
+}
+
+.narration-button--on {
+  border-color: transparent;
+  background: var(--scene-accent);
+  color: var(--bg);
+}
+
+.scene__narration-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
 }
 
 .scene__nav {
@@ -542,7 +584,16 @@ button:focus-visible {
     flex-direction: column;
   }
 
+  .scene__narration {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .scene__nav {
+    width: 100%;
+  }
+
+  .narration-button {
     width: 100%;
   }
 
@@ -560,10 +611,12 @@ button:focus-visible {
   }
 
   .scene__progress span,
+  .narration-button,
   .nav-button {
     transition: opacity 150ms linear;
   }
 
+  .narration-button:hover,
   .nav-button:hover:not(:disabled) {
     transform: none;
   }

@@ -1,5 +1,14 @@
 import "./styles.css";
 
+const NARRATION_STORAGE_KEY = "malay-kucing:narration-enabled";
+const narrationByPage = {
+  1: "/audio/page-01.m4a",
+  4: "/audio/page-04.m4a",
+  7: "/audio/page-07.m4a",
+  11: "/audio/page-11.m4a",
+  15: "/audio/page-15.m4a",
+};
+
 const coverScene = {
   kind: "cover",
   slug: "cover",
@@ -781,15 +790,26 @@ const scenePalettes = {
   },
 };
 
-const pageScenes = storyPages.map((page) => ({ kind: "page", ...page, ...pageArtDirection[page.page] }));
+const pageScenes = storyPages.map((page) => ({
+  kind: "page",
+  ...page,
+  ...pageArtDirection[page.page],
+  audioSrc: narrationByPage[page.page] ?? null,
+}));
 const scenes = [coverScene, ...pageScenes];
 const app = document.querySelector("#app");
-const state = { sceneIndex: 0 };
+const state = {
+  sceneIndex: 0,
+  narrationEnabled: readNarrationPreference(),
+  narrationStatus: "off",
+  activeAudio: null,
+};
 
 runStoryChecks();
 app.addEventListener("click", handleAppClick);
 window.addEventListener("keydown", handleKeydown);
 renderApp();
+void syncNarration();
 
 function runStoryChecks() {
   const pagesAreSequential = storyPages.every((scene, index) => scene.page === index + 1);
@@ -820,13 +840,23 @@ function runStoryChecks() {
       scene.palette !== previousScene.palette
     );
   });
+  const audioFieldsAreValid = pageScenes.every(
+    (scene) => scene.audioSrc === null || typeof scene.audioSrc === "string",
+  );
+  const narrationCoverageIsIntentional =
+    pageScenes.some((scene) => hasSceneAudio(scene)) &&
+    pageScenes.some((scene) => !hasSceneAudio(scene));
 
-  if (!pagesAreSequential || !allPagesHaveBlocks || !allPagesHaveArtDirection) {
+  if (!pagesAreSequential || !allPagesHaveBlocks || !allPagesHaveArtDirection || !audioFieldsAreValid) {
     throw new Error("Story scene data is incomplete.");
   }
 
   if (distinctVariantCount < 5 || !adjacentPagesStayDistinct) {
     throw new Error("Visual scene direction is underspecified.");
+  }
+
+  if (!narrationCoverageIsIntentional) {
+    throw new Error("Narration coverage should include audio and text-only pages.");
   }
 
   if (clampSceneIndex(-1) !== 0 || clampSceneIndex(scenes.length) !== scenes.length - 1) {
@@ -845,11 +875,20 @@ function setSceneIndex(index) {
     return;
   }
 
+  stopActiveAudio();
   state.sceneIndex = nextIndex;
   renderApp();
+  void syncNarration();
 }
 
 function handleAppClick(event) {
+  const narrationButton = event.target.closest("[data-toggle-narration]");
+
+  if (narrationButton) {
+    toggleNarration();
+    return;
+  }
+
   const jumpButton = event.target.closest("[data-jump]");
 
   if (jumpButton) {
@@ -882,6 +921,7 @@ function renderApp() {
   const statusLabel = isFirstScene
     ? `Cover · ${storyPages.length} story pages`
     : `Page ${scene.page} of ${storyPages.length}`;
+  const narrationCopy = getNarrationCopy(scene);
 
   app.innerHTML = `
     <main class="app-shell">
@@ -902,7 +942,20 @@ function renderApp() {
               : renderStoryPage(scene, statusLabel)
           }
           <footer class="scene__footer">
-            <p class="scene__status">${escapeHtml(statusLabel)}</p>
+            <div class="scene__meta">
+              <p class="scene__status">${escapeHtml(statusLabel)}</p>
+              <div class="scene__narration">
+                <button
+                  type="button"
+                  class="narration-button ${state.narrationEnabled ? "narration-button--on" : ""}"
+                  data-toggle-narration
+                  aria-pressed="${String(state.narrationEnabled)}"
+                >
+                  ${escapeHtml(narrationCopy.buttonLabel)}
+                </button>
+                <p class="scene__narration-note">${escapeHtml(narrationCopy.note)}</p>
+              </div>
+            </div>
             <nav class="scene__nav" aria-label="Story navigation">
               <button type="button" class="nav-button nav-button--ghost" data-step="-1" ${
                 isFirstScene ? "disabled" : ""
@@ -990,6 +1043,166 @@ function renderBlock(block) {
   }
 
   return `<p class="scene__paragraph">${escapeHtml(block.text)}</p>`;
+}
+
+function hasSceneAudio(scene) {
+  return typeof scene.audioSrc === "string" && scene.audioSrc.length > 0;
+}
+
+function toggleNarration() {
+  state.narrationEnabled = !state.narrationEnabled;
+  writeNarrationPreference(state.narrationEnabled);
+  renderApp();
+  void syncNarration();
+}
+
+async function syncNarration() {
+  const scene = scenes[state.sceneIndex];
+
+  stopActiveAudio();
+
+  if (!state.narrationEnabled) {
+    updateNarrationStatus("off");
+    return;
+  }
+
+  if (!hasSceneAudio(scene)) {
+    updateNarrationStatus("missing");
+    return;
+  }
+
+  const audio = new Audio(scene.audioSrc);
+  audio.preload = "auto";
+  state.activeAudio = audio;
+  updateNarrationStatus("loading");
+
+  audio.addEventListener(
+    "ended",
+    () => {
+      if (state.activeAudio !== audio) {
+        return;
+      }
+
+      state.activeAudio = null;
+      updateNarrationStatus("ended");
+    },
+    { once: true },
+  );
+  audio.addEventListener(
+    "error",
+    () => {
+      if (state.activeAudio !== audio) {
+        return;
+      }
+
+      state.activeAudio = null;
+      updateNarrationStatus("missing");
+    },
+    { once: true },
+  );
+
+  try {
+    await audio.play();
+
+    if (state.activeAudio !== audio) {
+      audio.pause();
+      return;
+    }
+
+    updateNarrationStatus("playing");
+  } catch {
+    if (state.activeAudio === audio) {
+      state.activeAudio = null;
+      updateNarrationStatus("blocked");
+    }
+  }
+}
+
+function stopActiveAudio() {
+  if (!state.activeAudio) {
+    return;
+  }
+
+  state.activeAudio.pause();
+  state.activeAudio.currentTime = 0;
+  state.activeAudio = null;
+}
+
+function updateNarrationStatus(status) {
+  if (state.narrationStatus === status) {
+    renderApp();
+    return;
+  }
+
+  state.narrationStatus = status;
+  renderApp();
+}
+
+function getNarrationCopy(scene) {
+  if (!hasSceneAudio(scene)) {
+    return {
+      buttonLabel: state.narrationEnabled ? "Narration On" : "Narration Off",
+      note: state.narrationEnabled
+        ? "Narration stays enabled, but this page is text-only."
+        : "This page has no audio. The story stays complete without it.",
+    };
+  }
+
+  if (!state.narrationEnabled) {
+    return {
+      buttonLabel: "Narration Off",
+      note: "Current page audio is muted.",
+    };
+  }
+
+  if (state.narrationStatus === "playing") {
+    return {
+      buttonLabel: "Narration On",
+      note: "Current page audio is playing.",
+    };
+  }
+
+  if (state.narrationStatus === "loading") {
+    return {
+      buttonLabel: "Narration On",
+      note: "Current page audio is loading.",
+    };
+  }
+
+  if (state.narrationStatus === "ended") {
+    return {
+      buttonLabel: "Narration On",
+      note: "Current page audio finished. Step pages or toggle to replay.",
+    };
+  }
+
+  if (state.narrationStatus === "blocked") {
+    return {
+      buttonLabel: "Narration On",
+      note: "Audio is ready, but your browser blocked autoplay on this page.",
+    };
+  }
+
+  return {
+    buttonLabel: "Narration On",
+    note: "Current page audio is ready.",
+  };
+}
+
+function readNarrationPreference() {
+  try {
+    return window.sessionStorage.getItem(NARRATION_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function writeNarrationPreference(value) {
+  try {
+    window.sessionStorage.setItem(NARRATION_STORAGE_KEY, String(value));
+  } catch {
+    // ponytail: session storage can fail in private contexts; keep narration ephemeral instead.
+  }
 }
 
 function escapeHtml(value) {
