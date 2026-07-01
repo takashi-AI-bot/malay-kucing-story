@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates one story-page illustration from the fine-tuned Malay Kucing adapter.
+// Generates one story-page illustration from the fine-tuned Malay Kucing LoRA.
 // Usage: node scripts/art/generate-scene.mjs <slug> "<scene prompt>"
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
@@ -8,9 +8,8 @@ import path from "node:path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
-const fluxRepo = process.env.FLUX_REPO;
 const pythonBin = process.env.PYTHON_BIN ?? "python3";
-const adapterDir = path.join(repoRoot, "art-src", "malaykucing-lora");
+const loraDir = path.join(repoRoot, "art-src", "malaykucing-lora");
 const outDir = path.join(repoRoot, "public", "story-art");
 const INSTANCE_TOKEN = "sks_malaykucing";
 
@@ -25,14 +24,9 @@ function parseArgs() {
 }
 
 function assertSetup() {
-  if (!fluxRepo) {
+  if (!existsSync(loraDir)) {
     throw new Error(
-      "FLUX_REPO env var not set. Clone ml-explore/mlx-examples and export FLUX_REPO=<path>. See scripts/art/README.md.",
-    );
-  }
-  if (!existsSync(adapterDir)) {
-    throw new Error(
-      `No fine-tuned adapter found at ${adapterDir}. Run train-character.py first.`,
+      `No fine-tuned LoRA found at ${loraDir}. Run train-character.py first.`,
     );
   }
 }
@@ -43,18 +37,15 @@ function generateScene(slug, prompt) {
   execFileSync(
     pythonBin,
     [
-      path.join(fluxRepo, "flux", "txt2image.py"),
-      "--model",
-      "schnell",
-      "--adapter",
-      adapterDir,
+      path.join(__dirname, "txt2img.py"),
       "--prompt",
       fullPrompt,
-      "--n-images",
-      "1",
-      "--image-size",
-      "768x1024",
-      "--quantize",
+      "--lora-dir",
+      loraDir,
+      "--width",
+      "768",
+      "--height",
+      "1024",
       "--output",
       outputPath,
     ],

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dreambooth fine-tune of FLUX-schnell on the locked "Malay Kucing" character.
+"""LoRA dreambooth fine-tune of SD1.5 on the locked "Malay Kucing" character.
 
 Selection of training images is deterministic (first 3 candidates by filename,
 no human review) per prd.json US-006 notes. See scripts/art/README.md for setup.
@@ -14,17 +14,18 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 CANDIDATES_DIR = REPO_ROOT / "art-src" / "character-candidates"
 CHECKPOINT_DIR = REPO_ROOT / "art-src" / "malaykucing-lora"
 TRAINING_SET_DIR = REPO_ROOT / "art-src" / "malaykucing-training-set"
+MODEL_ID = "stable-diffusion-v1-5/stable-diffusion-v1-5"
 INSTANCE_TOKEN = "sks_malaykucing"
-CLASS_PROMPT = "a cat-man storybook character"
+INSTANCE_PROMPT = f"a photo of {INSTANCE_TOKEN}, a cat-man storybook character"
 TRAIN_COUNT = 3
 
 
-def flux_repo() -> Path:
-    repo = os.environ.get("FLUX_REPO")
+def diffusers_repo() -> Path:
+    repo = os.environ.get("DIFFUSERS_REPO")
     if not repo:
         raise SystemExit(
-            "FLUX_REPO env var not set. Clone ml-explore/mlx-examples and export "
-            "FLUX_REPO=<path>. See scripts/art/README.md."
+            "DIFFUSERS_REPO env var not set. Clone huggingface/diffusers and "
+            "export DIFFUSERS_REPO=<path>. See scripts/art/README.md."
         )
     return Path(repo)
 
@@ -49,21 +50,35 @@ def stage_training_set(images: list[Path]) -> None:
 
 def run_dreambooth(python_bin: str) -> None:
     CHECKPOINT_DIR.mkdir(parents=True, exist_ok=True)
+    script = diffusers_repo() / "examples" / "dreambooth" / "train_dreambooth_lora.py"
     subprocess.run(
         [
             python_bin,
-            str(flux_repo() / "flux" / "dreambooth.py"),
-            "--model",
-            "schnell",
-            "--images",
+            "-m",
+            "accelerate.commands.launch",
+            str(script),
+            "--pretrained_model_name_or_path",
+            MODEL_ID,
+            "--instance_data_dir",
             str(TRAINING_SET_DIR),
-            "--instance-token",
-            INSTANCE_TOKEN,
-            "--class-prompt",
-            CLASS_PROMPT,
-            "--output-dir",
+            "--instance_prompt",
+            INSTANCE_PROMPT,
+            "--output_dir",
             str(CHECKPOINT_DIR),
-            "--quantize",
+            "--resolution",
+            "512",
+            "--train_batch_size",
+            "1",
+            "--learning_rate",
+            "1e-4",
+            "--max_train_steps",
+            "500",
+            "--rank",
+            "16",
+            "--checkpointing_steps",
+            "500",
+            "--seed",
+            "0",
         ],
         check=True,
     )

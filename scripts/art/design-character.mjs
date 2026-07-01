@@ -8,7 +8,6 @@ import path from "node:path";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..", "..");
-const fluxRepo = process.env.FLUX_REPO;
 const pythonBin = process.env.PYTHON_BIN ?? "python3";
 const outDir = path.join(repoRoot, "art-src", "character-candidates");
 const candidateCount = 8;
@@ -20,14 +19,6 @@ const CHARACTER_PROMPT =
   "flat gouache picture-book style, warm parchment palette, clean line art, " +
   "consistent character design sheet, front-facing, neutral background";
 
-function assertFluxRepo() {
-  if (!fluxRepo) {
-    throw new Error(
-      "FLUX_REPO env var not set. Clone ml-explore/mlx-examples and export FLUX_REPO=<path>. See scripts/art/README.md.",
-    );
-  }
-}
-
 function generateCandidate(index) {
   const seed = index; // fixed seeds 1..8 make the batch reproducible
   const outputPath = path.join(
@@ -37,18 +28,11 @@ function generateCandidate(index) {
   execFileSync(
     pythonBin,
     [
-      path.join(fluxRepo, "flux", "txt2image.py"),
-      "--model",
-      "schnell",
+      path.join(__dirname, "txt2img.py"),
       "--prompt",
       CHARACTER_PROMPT,
-      "--n-images",
-      "1",
-      "--image-size",
-      "512x512",
       "--seed",
       String(seed),
-      "--quantize",
       "--output",
       outputPath,
     ],
@@ -57,7 +41,6 @@ function generateCandidate(index) {
 }
 
 function main() {
-  assertFluxRepo();
   mkdirSync(outDir, { recursive: true });
   for (let index = 1; index <= candidateCount; index += 1) {
     generateCandidate(index);

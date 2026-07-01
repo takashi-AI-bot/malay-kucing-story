@@ -75,17 +75,17 @@
     {
       "id": "US-006",
       "title": "Local character-consistent art pipeline",
-      "description": "Offline dev-script pipeline that designs and locks a visual character for Malay Kucing, then generates scene illustrations from it, using local FLUX (mlx-examples/flux) on-device. Zero API key, zero runtime dependency added to the shipped site. Reference image (public/storybook.jpeg) is a style/layout reference only; the Malay Kucing story characters (Falco, Ann G, the half-cat transformation) have no prior visual design and must be designed before any fine-tune can run.",
+      "description": "Offline dev-script pipeline that designs and locks a visual character for Malay Kucing, then generates scene illustrations from it, using local SD1.5 + LoRA dreambooth (huggingface/diffusers) on-device. Zero API key, zero runtime dependency added to the shipped site. Reference image (public/storybook.jpeg) is a style/layout reference only; the Malay Kucing story characters (Falco, Ann G, the half-cat transformation) have no prior visual design and must be designed before any fine-tune can run.",
       "acceptanceCriteria": [
         "scripts/art/design-character.mjs generates an 8-image candidate batch from one fixed character prompt into art-src/character-candidates/.",
-        "scripts/art/train-character.py fine-tunes FLUX-schnell (dreambooth) on the first 3 candidates from art-src/character-candidates/ (deterministic selection, no human review) with a unique token, checkpointed to art-src/malaykucing-lora/.",
-        "scripts/art/generate-scene.mjs takes a story page slug + prompt and writes a PNG to public/story-art/<slug>.png using the fine-tuned adapter.",
-        "package.json dependencies (runtime) has zero new entries; FLUX tooling lives in devDependencies or a standalone Python venv only.",
+        "scripts/art/train-character.py LoRA dreambooth fine-tunes SD1.5 on the first 3 candidates from art-src/character-candidates/ (deterministic selection, no human review) with a unique token, checkpointed to art-src/malaykucing-lora/.",
+        "scripts/art/generate-scene.mjs takes a story page slug + prompt and writes a PNG to public/story-art/<slug>.png using the fine-tuned LoRA.",
+        "package.json dependencies (runtime) has zero new entries; diffusers/torch tooling lives in a standalone Python venv only.",
         "npm run build passes with zero files present in public/story-art/ (pipeline is optional at build time)."
       ],
       "priority": 6,
-      "passes": true,
-      "notes": "Decoupled from US-007 by design: US-007 falls back to existing SVG/CSS visuals when public/story-art/<slug>.png is absent. Local generation on 16GB M2 — use --quantize. Long-running (GB weight download + ~20-60min fine-tune) — run as a background/offline step, not inline in a build. Character selection is auto-picked (first 3 candidates, no human review) per explicit user choice to run this unattended via ralph — quality of the locked character design is not human-curated."
+      "passes": false,
+      "notes": "Swapped from an earlier FLUX (mlx-examples) design at explicit user request: FLUX's weight set is ~34GB, SD1.5 is ~4GB. Decoupled from US-007 by design: US-007 falls back to existing SVG/CSS visuals when public/story-art/<slug>.png is absent. LoRA dreambooth (500 steps, rank 16) takes roughly 10-20min on a 16GB M2 via MPS. Character selection is auto-picked (first 3 candidates, no human review) per explicit user choice to run this unattended — quality of the locked character design is not human-curated. Pipeline scripts rewritten and grounded against huggingface/diffusers source (train_dreambooth_lora.py args, StableDiffusionPipeline/load_lora_weights API) — not yet executed for real; reset to passes:false pending a real run or re-verification."
     },
     {
       "id": "US-007",
