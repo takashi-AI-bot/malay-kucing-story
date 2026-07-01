@@ -615,7 +615,174 @@ const storyPages = [
   },
 ];
 
-const scenes = [coverScene, ...storyPages.map((page) => ({ kind: "page", ...page }))];
+const pageArtDirection = {
+  1: {
+    variant: "portrait",
+    layout: "split",
+    palette: "bronze",
+    motifs: ["Badminton", "Surf break", "Family first"],
+  },
+  2: {
+    variant: "alley",
+    layout: "reverse",
+    palette: "tide",
+    motifs: ["Quiet lane", "No sign", "Bronze cat"],
+  },
+  3: {
+    variant: "ledger",
+    layout: "stack",
+    palette: "parchment",
+    motifs: ["No price", "Black ink", "Elegant verdict"],
+  },
+  4: {
+    variant: "reveal",
+    layout: "reverse",
+    palette: "ember",
+    motifs: ["Lights shivered", "Balance deepened", "Truth took shape"],
+  },
+  5: {
+    variant: "hearth",
+    layout: "split",
+    palette: "rose",
+    motifs: ["Door opens", "One breath", "Explain this properly"],
+  },
+  6: {
+    variant: "portrait",
+    layout: "center",
+    palette: "steel",
+    motifs: ["Three daughters", "Three reactions", "Prove it"],
+  },
+  7: {
+    variant: "ledger",
+    layout: "stack",
+    palette: "bronze",
+    motifs: ["Dream terms", "Three enemies", "Old life or change"],
+  },
+  8: {
+    variant: "duel",
+    layout: "reverse",
+    palette: "mist",
+    motifs: ["Yes or no", "No fog", "Hold the line"],
+  },
+  9: {
+    variant: "duel",
+    layout: "split",
+    palette: "jade",
+    motifs: ["Fair rate", "Walk away", "Leverage breaks"],
+  },
+  10: {
+    variant: "ledger",
+    layout: "reverse",
+    palette: "ember",
+    motifs: ["Tuesday", "Wednesday", "Thursday"],
+  },
+  11: {
+    variant: "threshold",
+    layout: "center",
+    palette: "amber",
+    motifs: ["Back to the bar", "One condition", "Real price"],
+  },
+  12: {
+    variant: "hearth",
+    layout: "reverse",
+    palette: "parchment",
+    motifs: ["Maybe normal", "Correct equation", "Not the same thing"],
+  },
+  13: {
+    variant: "threshold",
+    layout: "center",
+    palette: "olive",
+    motifs: ["Home", "Safety has a price", "I stay"],
+  },
+  14: {
+    variant: "reveal",
+    layout: "split",
+    palette: "jade",
+    motifs: ["No return to normal", "Return to alignment", "Fog no longer rules"],
+  },
+  15: {
+    variant: "portrait",
+    layout: "stack",
+    palette: "amber",
+    motifs: ["Precision", "Patience", "Check the bill first"],
+  },
+};
+
+const scenePalettes = {
+  bronze: {
+    accent: "#d0a562",
+    soft: "rgba(208, 165, 98, 0.24)",
+    bright: "#f6dfb6",
+    glowA: "rgba(208, 165, 98, 0.26)",
+    glowB: "rgba(92, 130, 141, 0.18)",
+  },
+  tide: {
+    accent: "#6ab2be",
+    soft: "rgba(106, 178, 190, 0.22)",
+    bright: "#c8edf2",
+    glowA: "rgba(106, 178, 190, 0.24)",
+    glowB: "rgba(37, 73, 100, 0.2)",
+  },
+  parchment: {
+    accent: "#d8c3a0",
+    soft: "rgba(216, 195, 160, 0.2)",
+    bright: "#f4eadb",
+    glowA: "rgba(216, 195, 160, 0.2)",
+    glowB: "rgba(114, 101, 82, 0.18)",
+  },
+  ember: {
+    accent: "#d07a51",
+    soft: "rgba(208, 122, 81, 0.22)",
+    bright: "#f0ccb7",
+    glowA: "rgba(208, 122, 81, 0.24)",
+    glowB: "rgba(99, 43, 25, 0.2)",
+  },
+  rose: {
+    accent: "#d48a8e",
+    soft: "rgba(212, 138, 142, 0.22)",
+    bright: "#f2d4d6",
+    glowA: "rgba(212, 138, 142, 0.24)",
+    glowB: "rgba(102, 62, 71, 0.18)",
+  },
+  steel: {
+    accent: "#9caeb9",
+    soft: "rgba(156, 174, 185, 0.22)",
+    bright: "#dde7ec",
+    glowA: "rgba(156, 174, 185, 0.22)",
+    glowB: "rgba(67, 89, 104, 0.2)",
+  },
+  mist: {
+    accent: "#8cb7b1",
+    soft: "rgba(140, 183, 177, 0.22)",
+    bright: "#d6ebe7",
+    glowA: "rgba(140, 183, 177, 0.24)",
+    glowB: "rgba(61, 95, 93, 0.18)",
+  },
+  jade: {
+    accent: "#60b692",
+    soft: "rgba(96, 182, 146, 0.22)",
+    bright: "#cff0df",
+    glowA: "rgba(96, 182, 146, 0.24)",
+    glowB: "rgba(31, 89, 68, 0.2)",
+  },
+  amber: {
+    accent: "#c99a44",
+    soft: "rgba(201, 154, 68, 0.22)",
+    bright: "#f0ddb5",
+    glowA: "rgba(201, 154, 68, 0.24)",
+    glowB: "rgba(92, 63, 24, 0.18)",
+  },
+  olive: {
+    accent: "#9cb263",
+    soft: "rgba(156, 178, 99, 0.22)",
+    bright: "#dde9b8",
+    glowA: "rgba(156, 178, 99, 0.24)",
+    glowB: "rgba(74, 93, 34, 0.18)",
+  },
+};
+
+const pageScenes = storyPages.map((page) => ({ kind: "page", ...page, ...pageArtDirection[page.page] }));
+const scenes = [coverScene, ...pageScenes];
 const app = document.querySelector("#app");
 const state = { sceneIndex: 0 };
 
@@ -629,9 +796,37 @@ function runStoryChecks() {
   const allPagesHaveBlocks = storyPages.every(
     (scene) => Array.isArray(scene.blocks) && scene.blocks.length > 0,
   );
+  const allPagesHaveArtDirection = pageScenes.every(
+    (scene) =>
+      typeof scene.variant === "string" &&
+      typeof scene.layout === "string" &&
+      typeof scene.palette === "string" &&
+      Array.isArray(scene.motifs) &&
+      scene.motifs.length >= 3 &&
+      scene.motifs.every((motif) => typeof motif === "string" && motif.length > 0) &&
+      scenePalettes[scene.palette],
+  );
+  const distinctVariantCount = new Set(pageScenes.map((scene) => scene.variant)).size;
+  const adjacentPagesStayDistinct = pageScenes.every((scene, index) => {
+    if (index === 0) {
+      return true;
+    }
 
-  if (!pagesAreSequential || !allPagesHaveBlocks) {
+    const previousScene = pageScenes[index - 1];
+
+    return (
+      scene.variant !== previousScene.variant ||
+      scene.layout !== previousScene.layout ||
+      scene.palette !== previousScene.palette
+    );
+  });
+
+  if (!pagesAreSequential || !allPagesHaveBlocks || !allPagesHaveArtDirection) {
     throw new Error("Story scene data is incomplete.");
+  }
+
+  if (distinctVariantCount < 5 || !adjacentPagesStayDistinct) {
+    throw new Error("Visual scene direction is underspecified.");
   }
 
   if (clampSceneIndex(-1) !== 0 || clampSceneIndex(scenes.length) !== scenes.length - 1) {
@@ -690,7 +885,13 @@ function renderApp() {
 
   app.innerHTML = `
     <main class="app-shell">
-      <section class="scene scene--${scene.kind}" data-scene="${escapeHtml(scene.slug)}">
+      <section
+        class="scene scene--${scene.kind} ${scene.variant ? `scene--variant-${scene.variant}` : ""} ${
+          scene.layout ? `scene--layout-${scene.layout}` : ""
+        }"
+        data-scene="${escapeHtml(scene.slug)}"
+        ${renderSceneStyle(scene)}
+      >
         <div class="scene__panel">
           <div class="scene__progress" aria-hidden="true">
             <span style="transform: scaleX(${progressValue});"></span>
@@ -742,11 +943,35 @@ function renderStoryPage(scene, statusLabel) {
         <p class="scene__label">Story Page ${scene.page}</p>
         <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
       </header>
-      <div class="scene__body">
-        ${scene.blocks.map(renderBlock).join("")}
+      <div class="scene__frame">
+        <aside class="scene__stage" aria-label="Scene direction">
+          <p class="scene__stage-index">${String(scene.page).padStart(2, "0")}</p>
+          <ul class="scene__motifs">
+            ${scene.motifs.map((motif) => `<li>${escapeHtml(motif)}</li>`).join("")}
+          </ul>
+        </aside>
+        <div class="scene__body">
+          ${scene.blocks.map(renderBlock).join("")}
+        </div>
       </div>
     </article>
   `;
+}
+
+function renderSceneStyle(scene) {
+  if (!scene.palette) {
+    return "";
+  }
+
+  const palette = scenePalettes[scene.palette];
+
+  return `style="
+    --scene-accent: ${palette.accent};
+    --scene-accent-soft: ${palette.soft};
+    --scene-accent-bright: ${palette.bright};
+    --panel-glow-a: ${palette.glowA};
+    --panel-glow-b: ${palette.glowB};
+  "`;
 }
 
 function renderBlock(block) {

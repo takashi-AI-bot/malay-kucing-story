@@ -6,6 +6,7 @@ Started: 2026-07-01
 - Build gate is `npm run build`.
 - Story source of truth is `malay-kucing.md`; UI source is `src/main.js` and `src/styles.css`.
 - Scene navigation should route through `clampSceneIndex()`, with the cover at index `0` and story pages following in order.
+- Visual art direction should stay close to `storyPages` in `src/main.js`, with `runStoryChecks()` enforcing variant coverage and adjacent-page contrast.
 
 ---
 ## 2026-07-01 - US-001
@@ -13,4 +14,10 @@ Started: 2026-07-01
 - Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
 - Learnings:
   - Keeping the cover in the same indexed scene array as story pages makes prev/next bounds trivial and reusable.
+---
+## 2026-07-01 - US-002
+- Implemented named scene variants, authored page-by-page palettes and motif panels, and reduced-motion-safe entry motion so each story beat has distinct visual treatment.
+- Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
+- Learnings:
+  - Art direction metadata is easier to keep coherent when it is validated alongside scene bounds and page sequencing.
 ---
