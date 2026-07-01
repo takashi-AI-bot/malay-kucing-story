@@ -1,0 +1,33 @@
+{
+  "gaps": [
+    {
+      "gap_id": "HG-001",
+      "status": "open",
+      "severity": "MEDIUM",
+      "title": "No post-edit feedback hook",
+      "notes": "Protect, gate, handoff, and load-handoff are present and smoke-tested. Post-edit feedback remains intentionally unbuilt."
+    },
+    {
+      "gap_id": "HG-002",
+      "status": "open",
+      "severity": "LOW",
+      "title": "No project-specific automation skill yet",
+      "notes": "Not needed for init completion. Revisit when page-panel generation or narration flow repeats."
+    },
+    {
+      "gap_id": "HG-003",
+      "status": "open",
+      "severity": "MEDIUM",
+      "title": "Validation wiring covers build only",
+      "notes": "Build gate works. A UI smoke test should be the next validation layer."
+    }
+  ],
+  "new_gaps": [],
+  "resolved_gaps": [
+    "rules discipline via AGENTS.md",
+    "project DNA via .Codex/project-dna.md",
+    "protect hook via .claude/hooks/protect.py",
+    "stop gate via .claude/hooks/gate.py",
+    "handoff + load via .claude/hooks/handoff.py and load_handoff.py"
+  ]
+}

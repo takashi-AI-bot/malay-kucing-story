@@ -1,0 +1,193 @@
+feature_read: "Interactive storybook feature for Malay Kucing — turn the text story into navigable cinematic pages with optional narration and desktop-first polish"
+
+ui_dial_check:
+  design_read: "Interactive storybook for a conservative reviewer first, public readers second — mythic/premium with controlled comedy and desktop-first cinematic pacing"
+  dials:
+    design_variance: 7
+    motion_intensity: 7
+    visual_density: 4
+  slop_audit:
+    current_state:
+      - "Single centered cover card in src/main.js"
+      - "Warm-neutral background and soft shadow in src/styles.css"
+      - "Uppercase kicker + hero + two buttons pattern"
+    avoid:
+      - "Do not expand the current centered card into every page"
+      - "Do not keep generic cream-plus-glass hero composition throughout the story"
+      - "Do not animate every scene the same way"
+    ranked_punch_list:
+      - "Replace the single cover-card layout with full-bleed scene compositions"
+      - "Turn page visuals into authored chapter states, not repeated card templates"
+      - "Use motion for page entry/exit, prop emphasis, and narration state only"
+      - "Keep reduced-motion mode as a first-class path"
+
+specification:
+  goal: "Ship a public mini-product where users can read the Malay Kucing story page by page, toggle narration, and experience a distinct visual identity per page without requiring explanation."
+  inputs:
+    - "Story source from malay-kucing.md"
+    - "Product constraints from docs/PRD.md"
+    - "Current Vite shell from src/main.js and src/styles.css"
+    - "Optional pre-generated narration audio files"
+  outputs:
+    - "An interactive storybook UI with cover, scene navigation, and ending"
+    - "A narration toggle that can enable or mute audio without breaking comprehension"
+    - "A page-by-page visual system with unique scene moods and transitions"
+  acceptance_criteria:
+    - "The app renders a cover scene plus all 15 story pages from structured story data."
+    - "Users can move forward and backward through the story using visible controls, and cannot navigate beyond the first or last page."
+    - "Each page has at least one scene-specific visual treatment that differs from the previous page in layout, color, illustration treatment, or motion."
+    - "Narration can be toggled on and off from the UI; with narration off, the full story remains readable and complete."
+    - "If no audio asset exists for a page, the app does not error and continues as a text-first experience."
+    - "Reduced-motion users receive the same story flow with transitions simplified to low-motion opacity/transform changes."
+    - "The build passes with npm run build after the feature lands."
+  constraints:
+    - "Desktop-first, mobile-supported"
+    - "No framework migration from the current Vite + vanilla JS stack"
+    - "No runtime Kokoro inference in-browser; narration is pre-generated/static only"
+    - "No branching narrative or puzzle gate"
+    - "Story should remain finishable in under 5 minutes"
+  out_of_scope:
+    - "User accounts or saved progress"
+    - "CMS/editor UI"
+    - "Complex branching paths"
+    - "Live TTS generation"
+    - "Heavy 3D or game systems"
+
+logic_sketch:
+  pseudocode:
+    - "load structured scenes array"
+    - "initialize app state: currentPage, narrationEnabled, activeAudio"
+    - "render cover or scene based on currentPage"
+    - "on next/prev: stop active audio, update currentPage, rerender scene, optionally autoplay current scene audio"
+    - "on narration toggle: persist boolean in memory/session and play/pause current scene audio if available"
+    - "on reduced-motion preference: switch to simplified transition classes"
+  entry_point: "src/main.js"
+  key_helpers:
+    - "scene renderer"
+    - "navigation controller"
+    - "audio controller"
+    - "story data mapper"
+  critical_data_flow:
+    - "malay-kucing.md -> normalized scene data -> render function -> DOM"
+    - "narration toggle -> audio controller -> optional scene audio playback"
+    - "page index -> visual variant classes -> CSS transitions/layout"
+  unknown_dependencies:
+    - "Whether narration audio files will exist at implementation time"
+    - "Whether scene illustrations are CSS-only, image-based, or hybrid"
+
+impact_map:
+  verified_files_to_modify:
+    - path: "src/main.js"
+      anchors:
+        - 'document.querySelector("#app").innerHTML'
+      reason: "Current app is a static cover stub and must become stateful scene rendering."
+    - path: "src/styles.css"
+      anchors:
+        - ":root"
+        - ".shell"
+        - ".cover"
+        - ".actions"
+      reason: "Current CSS only supports one centered hero scene."
+  verified_files_to_reference:
+    - path: "malay-kucing.md"
+      anchors:
+        - "## Page 1 - The Man Before The Myth"
+        - "## Page 15 - Malay Kucing"
+      reason: "Source story contains the page sequence and tone."
+    - path: "docs/PRD.md"
+      anchors:
+        - "### Must Have"
+        - "### Should Have"
+      reason: "Agreed product constraints and success metrics."
+  new_files_to_create:
+    - "src/story-data.js"
+    - "src/audio.js"
+    - "public/audio/ (optional placeholder or real narration assets)"
+    - "public/illustrations/ or src-generated decorative asset path if needed"
+  scan_gaps:
+    - "No current audio assets or generation script are present."
+    - "No illustration asset strategy exists yet; implementation should default to CSS-first motifs unless assets are added."
+
+architecture:
+  files_to_create:
+    - "src/story-data.js"
+    - "src/audio.js"
+  files_to_modify:
+    - "src/main.js"
+    - "src/styles.css"
+    - "index.html"
+  integration_points:
+    - "Story data imported into src/main.js"
+    - "Audio controller imported into src/main.js"
+    - "Narration toggle wired to Audio API only when assets exist"
+    - "Visual variant classes emitted by renderer and consumed by CSS"
+  schema_changes:
+    - "Introduce a normalized scene object: id, title, body, variant, accent, interactionHint, audioSrc"
+  dependency_additions:
+    - "None required for v1"
+
+risks_and_validation:
+  top_risks:
+    - risk: "Overbuilding animation before content structure is stable"
+      mitigation: "Implement scene data and navigation first, then add transitions."
+    - risk: "Narration toggle UI ships before audio assets exist"
+      mitigation: "Make audio controller resilient to missing files and allow the toggle to remain disabled/hidden until assets are present."
+    - risk: "Every page ends up looking like the same template"
+      mitigation: "Assign each page a named visual variant up front."
+    - risk: "Mobile becomes unreadable if desktop composition dominates"
+      mitigation: "Use scene layers that collapse vertically, not fixed-position text blocks only."
+  edge_cases:
+    - "User toggles narration mid-page"
+    - "User navigates quickly while audio is playing"
+    - "User opens on mobile width with reduced motion enabled"
+    - "Audio file missing or blocked by autoplay policy"
+    - "Long text pages overflow the viewport"
+  validation_plan:
+    unit:
+      - "Add a small scene-data self-check that asserts required fields for every scene object."
+    integration:
+      - "Build passes with npm run build."
+      - "Scene navigation works from cover through final page and back."
+      - "Narration toggle does not throw errors with missing audio."
+    manual_smoke:
+      - "Desktop: cover, next/prev, narration toggle, final page"
+      - "Mobile: readable layout and tappable controls"
+      - "Reduced motion: simplified transitions still preserve pacing"
+
+story_decomposition:
+  - id: "US-001"
+    title: "Structured story data and scene renderer"
+    depends_on: []
+    scope: "Convert the static cover stub into a data-driven cover + page renderer using the existing story."
+    acceptance_criteria:
+      - "All story pages exist as structured objects in code."
+      - "Renderer can display cover and any page by index."
+      - "Prev/next controls enforce first/last bounds."
+  - id: "US-002"
+    title: "Page-by-page visual system"
+    depends_on:
+      - "US-001"
+    scope: "Give each page a scene variant, full-bleed composition, and page transition treatment."
+    acceptance_criteria:
+      - "At least 5 distinct visual variants are implemented and reused intentionally across pages."
+      - "Each page differs from the previous one by variant, composition, or accent treatment."
+      - "Reduced-motion mode remains supported."
+  - id: "US-003"
+    title: "Narration toggle and audio controller"
+    depends_on:
+      - "US-001"
+    scope: "Add optional audio handling without making narration mandatory."
+    acceptance_criteria:
+      - "Narration toggle is visible in the UI."
+      - "Toggling narration updates playback state for the current page."
+      - "Missing audio files do not break navigation or reading."
+  - id: "US-004"
+    title: "Interaction polish and responsive finishing pass"
+    depends_on:
+      - "US-002"
+      - "US-003"
+    scope: "Add scene-specific micro-interactions, mobile polish, and final smoke validation."
+    acceptance_criteria:
+      - "At least 3 scenes include a purposeful interaction cue or reveal."
+      - "The full story remains usable on mobile."
+      - "Manual smoke checklist is completed and build still passes."

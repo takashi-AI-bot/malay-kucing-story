@@ -1,0 +1,9 @@
+# Ralph Progress Log
+Started: 2026-07-01
+
+## Codebase Patterns
+- Story execution source of truth lives in `prd.json`, `progress.txt`, and git commits.
+- Build gate is `npm run build`.
+- Story source of truth is `malay-kucing.md`; UI source is `src/main.js` and `src/styles.css`.
+
+---

@@ -1,0 +1,59 @@
+{
+  "project": "MalayKucing",
+  "branchName": "feature/story-pages-narration-visuals",
+  "description": "Build interactive story pages, an optional narration toggle, and an authored page-by-page visual system for the Malay Kucing storybook site.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Structured story data and scene renderer",
+      "description": "Replace the static cover stub with a data-driven cover plus scene renderer that can show every Malay Kucing story page and enforce page navigation bounds.",
+      "acceptanceCriteria": [
+        "All story pages exist as structured objects in code.",
+        "The app can render the cover and any story page by index.",
+        "Prev/next controls cannot move before the first page or after the last page."
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": "Foundation story. No narration or visual polish should block this."
+    },
+    {
+      "id": "US-002",
+      "title": "Page-by-page visual system",
+      "description": "Introduce full-bleed scene compositions, named page variants, and reduced-motion-safe transitions so the story feels authored instead of template-driven.",
+      "acceptanceCriteria": [
+        "At least 5 distinct visual variants are implemented and assigned intentionally across story pages.",
+        "Each page differs from the previous page by variant, composition, or accent treatment.",
+        "Reduced-motion mode still preserves the full story flow."
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": "Depends on US-001."
+    },
+    {
+      "id": "US-003",
+      "title": "Narration toggle and resilient audio controller",
+      "description": "Add optional narration controls that can play or mute scene audio without making narration mandatory or breaking when an audio asset is missing.",
+      "acceptanceCriteria": [
+        "Narration toggle is visible in the UI.",
+        "Toggling narration changes playback state for the current page.",
+        "Missing audio assets do not break story navigation or rendering."
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": "Use static/pre-generated audio only. No live Kokoro inference in the browser."
+    },
+    {
+      "id": "US-004",
+      "title": "Interaction polish and responsive finishing pass",
+      "description": "Add scene-specific micro-interactions, mobile polish, and final smoke validation so the feature reads as a finished mini-product.",
+      "acceptanceCriteria": [
+        "At least 3 scenes include a purposeful interaction cue or reveal.",
+        "The full story remains usable on mobile.",
+        "Manual smoke checks are completed and npm run build passes."
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": "Finishing story after layout, visuals, and narration exist."
+    }
+  ]
+}

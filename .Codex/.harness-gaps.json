@@ -1,0 +1,45 @@
+{
+  "gaps": [
+    {
+      "gap_id": "HG-001",
+      "severity": "MEDIUM",
+      "title": "No post-edit feedback hook",
+      "description": "The project has protect, stop gate, and handoff hooks, but no non-blocking post-edit feedback hook yet.",
+      "affected_files": [
+        ".claude/settings.json",
+        ".claude/hooks/lint.py"
+      ],
+      "independent": true,
+      "template_type": "hook",
+      "confidence": "high",
+      "status": "open"
+    },
+    {
+      "gap_id": "HG-002",
+      "severity": "LOW",
+      "title": "No project-specific automation skill yet",
+      "description": "The repo does not yet have a dedicated local skill for story panel generation, narration asset flow, or visual scene planning.",
+      "affected_files": [
+        ".Codex/skills/"
+      ],
+      "independent": true,
+      "template_type": "skill",
+      "confidence": "medium",
+      "status": "open"
+    },
+    {
+      "gap_id": "HG-003",
+      "severity": "MEDIUM",
+      "title": "Validation wiring covers build only",
+      "description": "The current stop gate runs npm build, but no automated smoke test or content integrity check exists yet.",
+      "affected_files": [
+        ".claude/hooks/gate.py",
+        "package.json"
+      ],
+      "independent": false,
+      "template_type": "gate",
+      "confidence": "high",
+      "status": "open"
+    }
+  ]
+}

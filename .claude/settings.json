@@ -1,0 +1,46 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/melbertmaano/pasea-projects/malay-kucing/.claude/hooks/protect.py"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/melbertmaano/pasea-projects/malay-kucing/.claude/hooks/handoff.py"
+          }
+        ]
+      },
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/melbertmaano/pasea-projects/malay-kucing/.claude/hooks/gate.py"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /Users/melbertmaano/pasea-projects/malay-kucing/.claude/hooks/load_handoff.py"
+          }
+        ]
+      }
+    ]
+  }
+}
