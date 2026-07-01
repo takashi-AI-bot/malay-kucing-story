@@ -5,5 +5,12 @@ Started: 2026-07-01
 - Story execution source of truth lives in `prd.json`, `progress.txt`, and git commits.
 - Build gate is `npm run build`.
 - Story source of truth is `malay-kucing.md`; UI source is `src/main.js` and `src/styles.css`.
+- Scene navigation should route through `clampSceneIndex()`, with the cover at index `0` and story pages following in order.
 
+---
+## 2026-07-01 - US-001
+- Implemented structured story scene data for the cover plus all 15 narrative pages, and replaced the static stub with a renderer that can display any scene by index.
+- Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
+- Learnings:
+  - Keeping the cover in the same indexed scene array as story pages makes prev/next bounds trivial and reusable.
 ---

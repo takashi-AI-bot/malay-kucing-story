@@ -1,19 +1,776 @@
 import "./styles.css";
 
-document.querySelector("#app").innerHTML = `
-  <main class="shell">
-    <section class="cover">
-      <p class="kicker">Interactive Storybook</p>
-      <h1>Malay Kucing</h1>
-      <p class="lede">
-        A Malaysian family man fails a mysterious bar riddle, becomes something
-        half-cat and half-legend, and learns that returning to normal may cost
-        more than staying true.
-      </p>
-      <div class="actions">
-        <button type="button">Open Story</button>
-        <button type="button" class="ghost">Narration Soon</button>
+const coverScene = {
+  kind: "cover",
+  slug: "cover",
+  label: "Interactive Storybook",
+  title: "Malay Kucing",
+  summary:
+    "A disciplined family man fails a strange bar riddle, becomes something half-cat and half-legend, and learns that staying changed may cost less than turning back.",
+  detail:
+    "Read the full story page by page. The cover is index 0, the story begins at index 1.",
+};
+
+const storyPages = [
+  {
+    page: 1,
+    slug: "before-the-myth",
+    title: "The Man Before The Myth",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "By day, he was disciplined, athletic, and difficult to intimidate.",
+      },
+      {
+        type: "paragraph",
+        text: "He loved the clean snap of a badminton rally, the lift of a good surf break, and the quiet ritual of a cigar at the end of a long week. His life, however, was not built from habits alone. It was built from people.",
+      },
+      {
+        type: "paragraph",
+        text: "There was Aynat, his Ukrainian girlfriend, direct enough to cut through any excuse.",
+      },
+      {
+        type: "paragraph",
+        text: "There were his three daughters from earlier marriages: the first had finished her studies and was doing well in life, the second had also finished her studies and found her own steady path, and the youngest had failed exams more than once, yet still did well because she understood people, pressure, and the streets better than most.",
+      },
+      {
+        type: "paragraph",
+        text: "To Falco, his best companion, he was predictable. To Ann G, Steve, and Tom, he was someone worth testing.",
+      },
+      {
+        type: "paragraph",
+        text: "No one yet knew he was becoming Malay Kucing.",
+      },
+    ],
+  },
+  {
+    page: 2,
+    slug: "one-drink",
+    title: "One Drink",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "One evening, after too many weeks lost to work and routine, Falco called.",
+      },
+      {
+        type: "paragraph",
+        text: "\"One drink,\" he said. \"No excuses.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"That is how bad decisions begin,\" he replied.",
+      },
+      {
+        type: "paragraph",
+        text: "\"Only the memorable ones.\"",
+      },
+      {
+        type: "paragraph",
+        text: "They met in a part of town neither of them usually visited. The streets were too quiet. The lamps felt older than the buildings. At the end of a narrow lane stood a bar with no sign, only a bronze cat above the door.",
+      },
+      {
+        type: "paragraph",
+        text: "When they entered, the bell rang on its own.",
+      },
+    ],
+  },
+  {
+    page: 3,
+    slug: "the-bill",
+    title: "The Bill",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "They drank. They laughed. They remembered old wins and old mistakes.",
+      },
+      {
+        type: "paragraph",
+        text: "Then the bill arrived.",
+      },
+      {
+        type: "paragraph",
+        text: "There was no price on it. Only a line in black ink:",
+      },
+      {
+        type: "quote",
+        text: "Not every debt is paid with money. Solve, and leave unchanged. Fail, and become what you hide.",
+      },
+      {
+        type: "paragraph",
+        text: "Beneath it sat a mathematical equation so elegant it looked less like a puzzle than a verdict.",
+      },
+      {
+        type: "paragraph",
+        text: "Falco glanced at it once. \"That is all?\" He wrote the answer in a single stroke.",
+      },
+      {
+        type: "paragraph",
+        text: "Then the paper turned. Now it faced the Malaysian friend.",
+      },
+      {
+        type: "paragraph",
+        text: "He stared. He calculated. He guessed. He failed.",
+      },
+      {
+        type: "paragraph",
+        text: "The owner of the bar took back the paper and said, quietly, \"Then let the truth take shape.\"",
+      },
+    ],
+  },
+  {
+    page: 4,
+    slug: "the-turning",
+    title: "The Turning",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "The lights shivered.",
+      },
+      {
+        type: "paragraph",
+        text: "His fingers sharpened first, not into something monstrous, but into something precise. His hearing widened. His balance deepened. His eyes caught every movement before it finished happening. Strength tightened inside him like a drawn line.",
+      },
+      {
+        type: "paragraph",
+        text: "He was no longer only a man.",
+      },
+      {
+        type: "paragraph",
+        text: "He was Malay Kucing.",
+      },
+      {
+        type: "paragraph",
+        text: "Falco did not run. He stared, swallowed once, and said, \"This will be difficult to explain to Aynat.\"",
+      },
+      {
+        type: "paragraph",
+        text: "That was the first real problem.",
+      },
+    ],
+  },
+  {
+    page: 5,
+    slug: "aynat",
+    title: "Aynat",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "At the door, he hesitated.",
+      },
+      {
+        type: "paragraph",
+        text: "Aynat opened it before he could knock twice. She looked at his altered face, the tail behind him, the light in his eyes, and said nothing for a long moment.",
+      },
+      {
+        type: "paragraph",
+        text: "Then she asked, \"Did you do something stupid with Falco?\"",
+      },
+      {
+        type: "paragraph",
+        text: "He nodded.",
+      },
+      {
+        type: "paragraph",
+        text: "\"Alcohol?\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"Yes.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"Math?\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"Unfortunately, yes.\"",
+      },
+      {
+        type: "paragraph",
+        text: "She closed her eyes, took one breath, and opened them again. \"Good,\" she said.",
+      },
+      {
+        type: "paragraph",
+        text: "\"Good?\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"If the answer had been another woman, I would be angrier.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Then she stepped aside. \"Come in. But you are explaining this properly.\"",
+      },
+    ],
+  },
+  {
+    page: 6,
+    slug: "the-daughters",
+    title: "The Daughters",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "The daughters reacted in three different ways.",
+      },
+      {
+        type: "paragraph",
+        text: "The eldest, already successful and composed, folded her arms and examined him carefully. \"You still look worried before you speak,\" she said. \"So I assume you are still Dad.\"",
+      },
+      {
+        type: "paragraph",
+        text: "The second, practical and steady in her own life, circled him once and frowned. \"If this is some kind of phase,\" she said, \"it is a very expensive one.\"",
+      },
+      {
+        type: "paragraph",
+        text: "The youngest walked closest. She had failed exams, survived embarrassment, and learned early that confidence and survival were cousins. She looked at him longer than the others and said, \"I do not care what you look like. Just do not lie to us.\"",
+      },
+      {
+        type: "paragraph",
+        text: "That landed harder than the transformation.",
+      },
+      {
+        type: "paragraph",
+        text: "Then the eldest asked the question none of them could avoid: \"Are you still you?\"",
+      },
+      {
+        type: "paragraph",
+        text: "He wanted to answer at once. Instead he said, \"I think so. But I may need to prove it.\"",
+      },
+    ],
+  },
+  {
+    page: 7,
+    slug: "the-terms",
+    title: "The Terms",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "That night, the bronze cat from the bar appeared in his dream and spoke with the owner's voice.",
+      },
+      {
+        type: "paragraph",
+        text: "\"You were not cursed for failing a riddle,\" it said. \"You were revealed by it.\"",
+      },
+      {
+        type: "paragraph",
+        text: "To return to ordinary human form, Malay Kucing would have to defeat the three people who fed on his weakness:",
+      },
+      {
+        type: "list",
+        items: [
+          "Ann G, who could turn a simple conversation into fog.",
+          "Steve, who treated every exchange rate like a battlefield.",
+          "Tom, who changed processes, blamed others, and talked well enough to make confusion sound intelligent.",
+        ],
+      },
+      {
+        type: "paragraph",
+        text: "\"They are not your enemies because they oppose you,\" said the voice. \"They are your enemies because you have let them shape you.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"And if I defeat them?\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"The door back to your old life will open.\"",
+      },
+    ],
+  },
+  {
+    page: 8,
+    slug: "ann-g",
+    title: "Ann G",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Ann G never attacked directly. She exhausted people.",
+      },
+      {
+        type: "paragraph",
+        text: "Malay Kucing met her in a room where one answer should have settled everything.",
+      },
+      {
+        type: "paragraph",
+        text: "\"So we agree?\" he asked.",
+      },
+      {
+        type: "paragraph",
+        text: "Ann G smiled faintly. \"Agree in what sense? Because if we are being precise, the context of agreement depends on whether the original framing was valid, and I am not convinced it was.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Before, he would have spent an hour trying to untangle her meaning.",
+      },
+      {
+        type: "paragraph",
+        text: "This time he said, \"Yes or no.\"",
+      },
+      {
+        type: "paragraph",
+        text: "She blinked. \"That is too simplistic.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"Yes,\" he repeated, \"or no.\"",
+      },
+      {
+        type: "paragraph",
+        text: "When she tried to disappear into complexity again, he did not follow. He held the line until the fog had nowhere left to spread.",
+      },
+      {
+        type: "paragraph",
+        text: "At last, forced into plain speech, she lost her power. Ann G fell first.",
+      },
+    ],
+  },
+  {
+    page: 9,
+    slug: "steve",
+    title: "Steve",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Steve respected only leverage.",
+      },
+      {
+        type: "paragraph",
+        text: "He met Malay Kucing the way he met everyone else: smiling, calculating, already preparing to win more than the exchange required.",
+      },
+      {
+        type: "paragraph",
+        text: "\"That rate does not work for me,\" Steve said.",
+      },
+      {
+        type: "paragraph",
+        text: "\"It is fair,\" said Malay Kucing.",
+      },
+      {
+        type: "paragraph",
+        text: "\"Fair is a weak opening position.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"So is greed.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Steve leaned in, testing. \"You can move more.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"I can walk away more easily than you think.\"",
+      },
+      {
+        type: "paragraph",
+        text: "That changed the room.",
+      },
+      {
+        type: "paragraph",
+        text: "From badminton he had timing. From surfing he had balance. From fatherhood he had patience.",
+      },
+      {
+        type: "paragraph",
+        text: "He did not rush the bargain. He let Steve press too far, reveal too much, and discover too late that not every man could be worn down by repetition.",
+      },
+      {
+        type: "paragraph",
+        text: "Steve fell second.",
+      },
+    ],
+  },
+  {
+    page: 10,
+    slug: "tom",
+    title: "Tom",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Tom was the most dangerous because he sounded reasonable.",
+      },
+      {
+        type: "paragraph",
+        text: "He could explain a process so smoothly that people would follow him without resistance, only for him to erase it later, replace it, and blame the resulting chaos on the people who had trusted him.",
+      },
+      {
+        type: "paragraph",
+        text: "When Malay Kucing faced him, Tom was already talking.",
+      },
+      {
+        type: "paragraph",
+        text: "\"The issue,\" Tom said, \"is not that the process changed. The issue is that the team failed to adapt quickly enough to the revised operational reality.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"You changed it on Tuesday,\" said Malay Kucing.",
+      },
+      {
+        type: "paragraph",
+        text: "Tom smiled. \"That is one interpretation.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"You rejected your own version on Wednesday.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"Because new facts emerged.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"You blamed the team on Thursday.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Tom said nothing.",
+      },
+      {
+        type: "paragraph",
+        text: "Malay Kucing stepped closer. \"You are not a victim of confusion,\" he said. \"You manufacture it, then hide behind your own voice.\"",
+      },
+      {
+        type: "paragraph",
+        text: "For the first time, Tom had no speech ready. Pinned to sequence, memory, and daylight, he had nowhere left to go.",
+      },
+      {
+        type: "paragraph",
+        text: "Tom fell last.",
+      },
+    ],
+  },
+  {
+    page: 11,
+    slug: "the-return",
+    title: "The Return",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "That night, Malay Kucing and Falco returned to the hidden bar.",
+      },
+      {
+        type: "paragraph",
+        text: "The owner was waiting, polishing a glass that never seemed to become cleaner or dirtier.",
+      },
+      {
+        type: "paragraph",
+        text: "\"You have done what was required,\" the owner said. \"You may return to the life you had before.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Falco stepped forward first. \"Make him human again.\"",
+      },
+      {
+        type: "paragraph",
+        text: "The owner nodded. \"Yes. On one condition.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Falco's face tightened. \"Of course.\"",
+      },
+      {
+        type: "paragraph",
+        text: "The owner looked at Malay Kucing. \"He must spend the rest of his life serving the version of himself that solved nothing, changed nothing, and remained safe.\"",
+      },
+      {
+        type: "paragraph",
+        text: "The room went still.",
+      },
+      {
+        type: "paragraph",
+        text: "That was the real price.",
+      },
+    ],
+  },
+  {
+    page: 12,
+    slug: "falco",
+    title: "Falco",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "For the first time since the transformation, Falco had no easy answer.",
+      },
+      {
+        type: "paragraph",
+        text: "\"Maybe normal is enough,\" he said quietly. \"Maybe that is not surrender. Maybe that is peace.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Malay Kucing looked at him.",
+      },
+      {
+        type: "paragraph",
+        text: "\"Is that what you chose?\"",
+      },
+      {
+        type: "paragraph",
+        text: "Falco gave a tired smile. \"No. I chose the correct equation.\"",
+      },
+      {
+        type: "paragraph",
+        text: "\"That is not the same thing.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Falco laughed once, but there was no humor in it. \"No,\" he said. \"It is not.\"",
+      },
+    ],
+  },
+  {
+    page: 13,
+    slug: "the-choice",
+    title: "The Choice",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "Malay Kucing thought of home.",
+      },
+      {
+        type: "paragraph",
+        text: "Of Aynat, who had seen something impossible and demanded honesty instead of comfort. Of the eldest daughter, who trusted calm more than appearances. Of the second, who knew stability had to be earned. Of the youngest, who could forgive failure but not pretense.",
+      },
+      {
+        type: "paragraph",
+        text: "Before, he had lived carefully. Now he understood something better: there are versions of safety that cost more than danger.",
+      },
+      {
+        type: "paragraph",
+        text: "He turned to the owner. \"If becoming human again means shrinking back into the man who tolerated all this, then no.\"",
+      },
+      {
+        type: "paragraph",
+        text: "He looked once at Falco. \"You helped me enter,\" he said. \"I will choose how I leave.\"",
+      },
+      {
+        type: "paragraph",
+        text: "Then he gave the only answer that mattered.",
+      },
+      {
+        type: "paragraph",
+        text: "\"I stay.\"",
+      },
+    ],
+  },
+  {
+    page: 14,
+    slug: "the-new-shape",
+    title: "The New Shape",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "So he did not return to normal.",
+      },
+      {
+        type: "paragraph",
+        text: "He returned to alignment.",
+      },
+      {
+        type: "paragraph",
+        text: "By day, he was still with his family. Still played badminton. Still chased surf when the sea allowed it. Still lit a cigar when the week had earned one.",
+      },
+      {
+        type: "paragraph",
+        text: "But now he moved through the city differently.",
+      },
+      {
+        type: "paragraph",
+        text: "He no longer lost hours to nonsense. He no longer bargained away value just to end discomfort. He no longer confused polished talk with truth.",
+      },
+      {
+        type: "paragraph",
+        text: "Ann G's fog no longer ruled him. Steve's pressure no longer moved him. Tom's performance no longer reduced him.",
+      },
+    ],
+  },
+  {
+    page: 15,
+    slug: "malay-kucing",
+    title: "Malay Kucing",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "And when people whispered the name Malay Kucing, they no longer meant punishment.",
+      },
+      {
+        type: "paragraph",
+        text: "They meant precision. They meant patience. They meant a protector with cat-silent steps and an old human heart.",
+      },
+      {
+        type: "paragraph",
+        text: "At home, Aynat still looked at him as if she expected a proper explanation one day. The eldest still tested every answer for substance. The second still measured whether things worked in real life. The youngest still spotted lies before they were fully spoken.",
+      },
+      {
+        type: "paragraph",
+        text: "He loved them for it.",
+      },
+      {
+        type: "paragraph",
+        text: "Falco still called sometimes with the same dangerous idea: \"One drink. No excuses.\"",
+      },
+      {
+        type: "paragraph",
+        text: "This time, Malay Kucing smiled before answering. \"Only if we check the bill first.\"",
+      },
+    ],
+  },
+];
+
+const scenes = [coverScene, ...storyPages.map((page) => ({ kind: "page", ...page }))];
+const app = document.querySelector("#app");
+const state = { sceneIndex: 0 };
+
+runStoryChecks();
+app.addEventListener("click", handleAppClick);
+window.addEventListener("keydown", handleKeydown);
+renderApp();
+
+function runStoryChecks() {
+  const pagesAreSequential = storyPages.every((scene, index) => scene.page === index + 1);
+  const allPagesHaveBlocks = storyPages.every(
+    (scene) => Array.isArray(scene.blocks) && scene.blocks.length > 0,
+  );
+
+  if (!pagesAreSequential || !allPagesHaveBlocks) {
+    throw new Error("Story scene data is incomplete.");
+  }
+
+  if (clampSceneIndex(-1) !== 0 || clampSceneIndex(scenes.length) !== scenes.length - 1) {
+    throw new Error("Scene navigation bounds are misconfigured.");
+  }
+}
+
+function clampSceneIndex(index) {
+  return Math.min(Math.max(index, 0), scenes.length - 1);
+}
+
+function setSceneIndex(index) {
+  const nextIndex = clampSceneIndex(index);
+
+  if (nextIndex === state.sceneIndex) {
+    return;
+  }
+
+  state.sceneIndex = nextIndex;
+  renderApp();
+}
+
+function handleAppClick(event) {
+  const jumpButton = event.target.closest("[data-jump]");
+
+  if (jumpButton) {
+    setSceneIndex(Number(jumpButton.dataset.jump));
+    return;
+  }
+
+  const stepButton = event.target.closest("[data-step]");
+
+  if (stepButton) {
+    setSceneIndex(state.sceneIndex + Number(stepButton.dataset.step));
+  }
+}
+
+function handleKeydown(event) {
+  if (event.key === "ArrowLeft") {
+    setSceneIndex(state.sceneIndex - 1);
+  }
+
+  if (event.key === "ArrowRight") {
+    setSceneIndex(state.sceneIndex + 1);
+  }
+}
+
+function renderApp() {
+  const scene = scenes[state.sceneIndex];
+  const isFirstScene = state.sceneIndex === 0;
+  const isLastScene = state.sceneIndex === scenes.length - 1;
+  const progressValue = state.sceneIndex / (scenes.length - 1);
+  const statusLabel = isFirstScene
+    ? `Cover · ${storyPages.length} story pages`
+    : `Page ${scene.page} of ${storyPages.length}`;
+
+  app.innerHTML = `
+    <main class="app-shell">
+      <section class="scene scene--${scene.kind}" data-scene="${escapeHtml(scene.slug)}">
+        <div class="scene__panel">
+          <div class="scene__progress" aria-hidden="true">
+            <span style="transform: scaleX(${progressValue});"></span>
+          </div>
+          ${
+            scene.kind === "cover"
+              ? renderCover(scene)
+              : renderStoryPage(scene, statusLabel)
+          }
+          <footer class="scene__footer">
+            <p class="scene__status">${escapeHtml(statusLabel)}</p>
+            <nav class="scene__nav" aria-label="Story navigation">
+              <button type="button" class="nav-button nav-button--ghost" data-step="-1" ${
+                isFirstScene ? "disabled" : ""
+              }>
+                ${isFirstScene ? "At Cover" : "Previous"}
+              </button>
+              <button type="button" class="nav-button" data-step="1" ${
+                isLastScene ? "disabled" : ""
+              }>
+                ${isFirstScene ? "Open Story" : isLastScene ? "At Ending" : "Next"}
+              </button>
+            </nav>
+          </footer>
+        </div>
+      </section>
+    </main>
+  `;
+}
+
+function renderCover(scene) {
+  return `
+    <header class="scene__header scene__header--cover">
+      <p class="scene__label">${escapeHtml(scene.label)}</p>
+      <h1 class="scene__title">${escapeHtml(scene.title)}</h1>
+      <p class="scene__lede">${escapeHtml(scene.summary)}</p>
+      <p class="scene__detail">${escapeHtml(scene.detail)}</p>
+      <div class="scene__actions">
+        <button type="button" class="nav-button" data-jump="1">Begin Page 1</button>
       </div>
-    </section>
-  </main>
-`;
+    </header>
+  `;
+}
+
+function renderStoryPage(scene, statusLabel) {
+  return `
+    <article class="scene__story" aria-label="${escapeHtml(statusLabel)}">
+      <header class="scene__header">
+        <p class="scene__label">Story Page ${scene.page}</p>
+        <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
+      </header>
+      <div class="scene__body">
+        ${scene.blocks.map(renderBlock).join("")}
+      </div>
+    </article>
+  `;
+}
+
+function renderBlock(block) {
+  if (block.type === "quote") {
+    return `<blockquote class="scene__quote">${escapeHtml(block.text)}</blockquote>`;
+  }
+
+  if (block.type === "list") {
+    return `
+      <ul class="scene__list">
+        ${block.items
+          .map((item) => `<li>${escapeHtml(item)}</li>`)
+          .join("")}
+      </ul>
+    `;
+  }
+
+  return `<p class="scene__paragraph">${escapeHtml(block.text)}</p>`;
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}

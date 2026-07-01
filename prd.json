@@ -13,7 +13,7 @@
         "Prev/next controls cannot move before the first page or after the last page."
       ],
       "priority": 1,
-      "passes": false,
+      "passes": true,
       "notes": "Foundation story. No narration or visual polish should block this."
     },
     {
