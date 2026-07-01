@@ -1,6 +1,6 @@
 #!/bin/bash
-# Ralph - Codex execution loop for Malay Kucing
-# Usage: ./ralph.sh [--tool codex] [max_iterations]
+# Ralph - Codex/Claude execution loop for Malay Kucing
+# Usage: ./ralph.sh [--tool codex|claude] [max_iterations]
 
 set -euo pipefail
 
@@ -26,8 +26,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ "$TOOL" != "codex" ]]; then
-  echo "Error: only --tool codex is supported in this repo."
+if [[ "$TOOL" != "codex" && "$TOOL" != "claude" ]]; then
+  echo "Error: --tool must be 'codex' or 'claude'."
   exit 1
 fi
 
@@ -67,15 +67,22 @@ for i in $(seq 1 "$MAX_ITERATIONS"); do
   echo "  Ralph Iteration $i of $MAX_ITERATIONS ($TOOL)"
   echo "==============================================================="
 
-  OUTPUT="$(
+  if [[ "$TOOL" == "codex" ]]; then
     codex exec \
       --dangerously-bypass-approvals-and-sandbox \
       --dangerously-bypass-hook-trust \
       -C "$SCRIPT_DIR" \
-      - < "$PROMPT_FILE" 2>&1 | tee /dev/stderr
-  )" || true
+      - < "$PROMPT_FILE" 2>&1 | tee /dev/stderr || true
+  else
+    claude --dangerously-skip-permissions --print < "$PROMPT_FILE" 2>&1 | tee /dev/stderr || true
+  fi
 
-  if echo "$OUTPUT" | grep -q "<promise>COMPLETE</promise>"; then
+  # Terminal condition is prd.json state, not grepped output text —
+  # the prompt file itself contains the literal "<promise>COMPLETE</promise>"
+  # string as an instruction example, so grepping raw output false-positives
+  # even on a failed iteration that just echoed the prompt back.
+  REMAINING=$(jq '[.userStories[] | select(.passes != true)] | length' "$PRD_FILE")
+  if [[ "$REMAINING" -eq 0 ]]; then
     echo ""
     echo "Ralph completed all tasks!"
     echo "Completed at iteration $i of $MAX_ITERATIONS"
