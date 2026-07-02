@@ -60,3 +60,14 @@ Started: 2026-07-01
   - Found a real CSS bug via the mandated browser smoke test (not caught by `npm run build` or by reading the code): `.scene__interaction-panel { display: grid; }` has the same specificity as the UA `[hidden] { display: none; }` rule, and author styles win specificity ties over UA styles regardless of the `hidden` attribute — so the interaction panel stayed visible before its reveal button was clicked. Fixed by scoping to `.scene__interaction-panel:not([hidden])`. Reinforces the project rule that UI changes must be verified in an actual browser, not just type/build-checked.
   - Smoke-tested with `npm exec --yes -- @playwright/cli@0.1.15 <command>` (open/click/snapshot/reload) — a zero-footprint way to drive a real browser without adding `playwright` as a project dependency.
 ---
+## 2026-07-02 - US-008
+- Made scene art fill the full art-page frame: `.scene-art` is now `position: absolute; inset: 12px` on `.book-page__inner--art` (padding dropped to 10px) instead of a padded flex-centered box, and `.scene-art__image` uses `object-fit: cover; width/height: 100%` with the fixed `aspect-ratio: 16 / 9` removed, so the image fills edge-to-edge with no dead space.
+- Widened the physical page shape in `initBook()`'s `PageFlip` config from 380x560 to 480x520 (min/max scaled proportionally: minWidth 330/maxWidth 780, minHeight 360/maxHeight 800) and updated `.book-frame`'s `aspect-ratio` to `960 / 520` (2x new width / new height) to match.
+- Replaced the shadow-crushing `sepia(0.14) contrast(1.03)` filter with `brightness(1.15) saturate(1.05) sepia(0.06)` (no contrast term) so night scenes read brighter instead of over-darkened.
+- Added a page-wide aged-parchment texture via a new `.book-page::before` layer (four radial-gradient foxing spots plus a top/bottom vignette, `mix-blend-mode: multiply`, `pointer-events: none`) on `.book-page` itself so both left and right pages age, not just the art page.
+- Verified via `npm exec --yes -- @playwright/cli@0.1.15` browser smoke: art now fills the page frame edge-to-edge, is visibly brighter, and both pages show the aging texture (screenshot inspected directly).
+- Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
+- Learnings:
+  - `.scene-art--fallback`/`attachArtFallbackHandling` in main.js needed zero changes — the fallback mechanism toggles a class on the same `.scene-art` element, so restyling that element to `position: absolute` didn't touch the fallback contract at all.
+  - `.book-page::before` needs an explicit `z-index` (not just `position: absolute`) to paint above `.book-page__inner`, since the inner content is a later DOM sibling with `position: relative` and would otherwise stack on top by default; `pointer-events: none` on the pseudo-element keeps scroll/click behavior on the real content unaffected.
+---

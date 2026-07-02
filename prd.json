@@ -104,6 +104,24 @@
       "priority": 7,
       "passes": true,
       "notes": "Depends on US-001/US-002 for storyPages source data. Does not depend on US-006 completing (art fallback decouples them). Risk: narration-toggle/interaction-reveal state currently re-rendered per nav in renderStoryPage must become post-mount DOM mutation or pageFlip.updateFromHtml() calls instead of relying on full re-render — verify no regression against US-003/US-004 acceptance criteria."
+    },
+    {
+      "id": "US-008",
+      "title": "Full-bleed art pages, aged-manuscript texture, brighter images",
+      "description": "Art currently renders as a small inset plate (object-fit: contain inside a padded mat) leaving large empty margins on the art page, per user screenshot feedback. Also the current sepia/contrast filter over-darkens already-dark night scenes, and the page background reads as plain cream rather than an aged book. Fix all three in src/styles.css and src/main.js: (1) .scene-art must fill the full art-page area (position: absolute; inset: <=12px on .book-page__inner--art with padding reduced to <=12px) with .scene-art__image using object-fit: cover, width/height 100% — no fixed aspect-ratio box, no dead space, image always fills its frame edge-to-edge. (2) Widen the physical page shape so cover-crop loses less of the source image: in initBook()'s `new PageFlip(...)` config raise width to >=460 and height to <=530 (closer to square than the current 380x560 portrait), raise maxWidth/maxHeight/minWidth/minHeight proportionally, and update .book-frame's aspect-ratio in styles.css to match (2x new width / new height). Do not remove usePortrait:true or the existing mobile single-page fallback. (3) Replace the scene-art__image filter (currently `sepia(0.14) contrast(1.03)`, which crushes shadows) with a brightness-forward filter: `brightness(1.15) saturate(1.05) sepia(0.06)` or similar where brightness factor is >1.1 and no contrast() term is present. (4) Add a page-wide aged-parchment texture distinct from the current faint corner gradients: a new layer (::before pseudo-element or additional background layer on .book-page) using only CSS gradients (radial-gradient age spots/foxing + top/bottom vignette), composited with mix-blend-mode: multiply, applied across both left and right pages (not just the art page) so text pages look aged too.",
+      "acceptanceCriteria": [
+        "styles.css: .scene-art rule includes position: absolute and an inset (or equivalent full-fill positioning), not the old padded flex-centered box.",
+        "styles.css: .scene-art__image rule includes object-fit: cover and width/height 100%; grep confirms no remaining `aspect-ratio: 16 / 9` tied to .scene-art__image.",
+        "styles.css: .scene-art__image filter includes brightness(1.1 or higher) and does not include a contrast() term.",
+        "main.js: new PageFlip({...}) width value is >= 460 (grep the PageFlip constructor block).",
+        "styles.css: .book-frame aspect-ratio numerator/denominator matches 2x the new PageFlip width / new PageFlip height.",
+        "styles.css: a new rule targeting .book-page (or a ::before on it) includes mix-blend-mode: multiply and at least two radial-gradient() stops, applied to both left and right pages (i.e. not scoped to book-page__inner--art only).",
+        "npm run build passes.",
+        "Manual smoke via npm run dev: art page shows the image filling nearly the whole page (no large empty band above/below), image is visibly brighter than before, and both left/right pages show a visible aged-paper texture."
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "Follow-up to the codex art-source swap. User explicitly flagged: images too small (large dead space), images too dark (prior filter over-darkened), pages don't look old enough. Literal 16:9 physical pages were considered and rejected — would force an absurdly wide two-page spread; cover-fill + a wider-than-before page ratio is the correct tradeoff, documented here so it isn't re-litigated mid-run."
     }
   ]
 }

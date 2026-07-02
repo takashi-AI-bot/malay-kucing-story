@@ -3,13 +3,12 @@ import "page-flip/src/Style/stPageFlip.css";
 import { PageFlip } from "page-flip";
 
 const NARRATION_STORAGE_KEY = "malay-kucing:narration-enabled";
-const narrationByPage = {
-  1: "/audio/page-01.m4a",
-  4: "/audio/page-04.m4a",
-  7: "/audio/page-07.m4a",
-  11: "/audio/page-11.m4a",
-  15: "/audio/page-15.m4a",
-};
+const narrationByPage = Object.fromEntries(
+  Array.from({ length: 15 }, (_, i) => i + 1).map((page) => [
+    page,
+    `/audio/page-${String(page).padStart(2, "0")}.m4a`,
+  ]),
+);
 const interactionByPage = {
   3: {
     kicker: "Bill Cue",
@@ -818,76 +817,6 @@ const scenePalettes = {
   },
 };
 
-const mascotPoseByVariant = {
-  portrait: "wave",
-  alley: "curious",
-  ledger: "curious",
-  reveal: "alert",
-  hearth: "calm",
-  duel: "alert",
-  threshold: "calm",
-};
-
-const mascotPoses = {
-  wave: `
-    <svg class="scene__mascot" viewBox="0 0 64 64" role="img" aria-hidden="true">
-      <ellipse cx="32" cy="36" rx="21" ry="19" fill="var(--scene-accent)" />
-      <polygon points="13,20 24,5 27,24" fill="var(--scene-accent)" />
-      <polygon points="51,20 40,5 37,24" fill="var(--scene-accent)" />
-      <circle cx="24" cy="35" r="3.2" fill="var(--mark)" />
-      <circle cx="40" cy="35" r="3.2" fill="var(--mark)" />
-      <path d="M28 45 Q32 49 36 45" stroke="var(--mark)" stroke-width="2.4" fill="none" stroke-linecap="round" />
-      <path d="M12 39 L1 35 M12 43 L1 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-      <path d="M52 39 L63 35 M52 43 L63 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-      <ellipse cx="50" cy="14" rx="5" ry="7" fill="var(--scene-accent)" transform="rotate(24 50 14)" />
-    </svg>
-  `,
-  curious: `
-    <svg class="scene__mascot" viewBox="0 0 64 64" role="img" aria-hidden="true">
-      <g transform="rotate(-9 32 34)">
-        <ellipse cx="32" cy="36" rx="21" ry="19" fill="var(--scene-accent)" />
-        <polygon points="13,22 22,7 27,25" fill="var(--scene-accent)" />
-        <polygon points="51,18 41,10 38,23" fill="var(--scene-accent)" />
-        <circle cx="24" cy="35" r="3.6" fill="var(--mark)" />
-        <circle cx="40" cy="35" r="3.6" fill="var(--mark)" />
-        <path d="M28 45 Q32 47 36 45" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
-        <path d="M12 39 L1 36 M12 43 L2 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-        <path d="M52 39 L63 37 M52 43 L62 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-      </g>
-    </svg>
-  `,
-  alert: `
-    <svg class="scene__mascot" viewBox="0 0 64 64" role="img" aria-hidden="true">
-      <ellipse cx="32" cy="37" rx="21" ry="18" fill="var(--scene-accent)" />
-      <polygon points="12,18 24,2 28,23" fill="var(--scene-accent)" />
-      <polygon points="52,18 40,2 36,23" fill="var(--scene-accent)" />
-      <circle cx="24" cy="35" r="4.2" fill="var(--mark)" />
-      <circle cx="40" cy="35" r="4.2" fill="var(--mark)" />
-      <path d="M27 46 Q32 43 37 46" stroke="var(--mark)" stroke-width="2.4" fill="none" stroke-linecap="round" />
-      <path d="M11 38 L0 33 M11 42 L0 45" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-      <path d="M53 38 L64 33 M53 42 L64 45" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
-  `,
-  calm: `
-    <svg class="scene__mascot" viewBox="0 0 64 64" role="img" aria-hidden="true">
-      <ellipse cx="32" cy="37" rx="21" ry="18" fill="var(--scene-accent)" />
-      <polygon points="14,22 24,9 27,25" fill="var(--scene-accent)" />
-      <polygon points="50,22 40,9 37,25" fill="var(--scene-accent)" />
-      <path d="M21 35 Q24 33 27 35" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
-      <path d="M37 35 Q40 33 43 35" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
-      <path d="M28 45 Q32 47 36 45" stroke="var(--mark)" stroke-width="2.2" fill="none" stroke-linecap="round" />
-      <path d="M12 39 L2 37 M12 43 L3 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-      <path d="M52 39 L62 37 M52 43 L61 47" stroke="var(--scene-accent)" stroke-width="1.6" stroke-linecap="round" />
-    </svg>
-  `,
-};
-
-function renderMascot(scene) {
-  const pose = scene.kind === "cover" ? "wave" : mascotPoseByVariant[scene.variant] ?? "calm";
-
-  return `<span class="scene__mascot-wrap">${mascotPoses[pose] ?? mascotPoses.calm}</span>`;
-}
-
 const pageScenes = storyPages.map((page) => ({
   kind: "page",
   ...page,
@@ -968,9 +897,7 @@ function runStoryChecks() {
       typeof scene.interaction.revealedNote === "string"
     );
   });
-  const narrationCoverageIsIntentional =
-    pageScenes.some((scene) => hasSceneAudio(scene)) &&
-    pageScenes.some((scene) => !hasSceneAudio(scene));
+  const narrationCoverageIsIntentional = pageScenes.every((scene) => hasSceneAudio(scene));
 
   if (
     !pagesAreSequential ||
@@ -1032,13 +959,13 @@ function initBook() {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   pageFlip = new PageFlip(bookEl, {
-    width: 380,
-    height: 560,
+    width: 480,
+    height: 520,
     size: "stretch",
-    minWidth: 260,
-    maxWidth: 620,
-    minHeight: 380,
-    maxHeight: 860,
+    minWidth: 330,
+    maxWidth: 780,
+    minHeight: 360,
+    maxHeight: 800,
     usePortrait: true,
     useMouseEvents: false,
     disableFlipByClick: true,
@@ -1219,10 +1146,10 @@ function renderRightPageContent(spread) {
           <h1 class="scene__title">${escapeHtml(scene.title)}</h1>
           <p class="scene__lede">${escapeHtml(scene.summary)}</p>
           <p class="scene__detail">${escapeHtml(scene.detail)}</p>
+          <div class="scene__actions">
+            <button type="button" class="nav-button" data-jump-spread="1">Begin Page 1</button>
+          </div>
         </header>
-        <div class="scene__actions">
-          <button type="button" class="nav-button" data-jump-spread="1">Begin Page 1</button>
-        </div>
       </div>
     `;
   }
@@ -1241,6 +1168,12 @@ function renderRightPageContent(spread) {
   `;
 }
 
+function codexArtSrc(scene) {
+  const name =
+    scene.kind === "cover" ? "malay-kucing-cover" : `page-${String(scene.page).padStart(2, "0")}`;
+  return `/malay-kucing-codex/${name}.jpg`;
+}
+
 function renderArtSlot(scene) {
   const motifs = Array.isArray(scene.motifs)
     ? `<ul class="scene__motifs">${scene.motifs.map((motif) => `<li>${escapeHtml(motif)}</li>`).join("")}</ul>`
@@ -1250,13 +1183,12 @@ function renderArtSlot(scene) {
     <div class="scene-art">
       <img
         class="scene-art__image"
-        src="/story-art/${encodeURIComponent(scene.slug)}.png"
+        src="${codexArtSrc(scene)}"
         alt=""
         loading="lazy"
         decoding="async"
       />
       <div class="scene-art__fallback">
-        ${renderMascot(scene)}
         ${motifs}
       </div>
     </div>
