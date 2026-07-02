@@ -75,7 +75,7 @@ button:focus-visible {
   .book-frame {
     width: auto;
     max-width: min(1180px, 100%);
-    aspect-ratio: 960 / 520;
+    aspect-ratio: 1280 / 450;
   }
 }
 
@@ -104,6 +104,36 @@ button:focus-visible {
     radial-gradient(circle at 72% 88%, rgba(120, 88, 40, 0.16), transparent 16%),
     radial-gradient(circle at 50% 50%, transparent 55%, rgba(60, 40, 10, 0.14) 100%),
     linear-gradient(180deg, rgba(60, 40, 10, 0.14) 0%, transparent 14%, transparent 86%, rgba(60, 40, 10, 0.18) 100%);
+}
+
+.book-page--left::after,
+.book-page--right::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(120, 88, 40, 0.32) 0px,
+    rgba(224, 198, 142, 0.16) 1px,
+    rgba(120, 88, 40, 0.24) 2px,
+    rgba(236, 216, 168, 0.12) 3px,
+    rgba(102, 74, 30, 0.3) 4px
+  );
+}
+
+.book-page--left::after {
+  left: 0;
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.9), transparent);
+}
+
+.book-page--right::after {
+  right: 0;
+  mask-image: linear-gradient(to left, rgba(0, 0, 0, 0.9), transparent);
 }
 
 .book-page__inner {

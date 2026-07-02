@@ -40,7 +40,7 @@ const coverScene = {
   kind: "cover",
   slug: "cover",
   label: "Interactive Storybook",
-  title: "Malay Kucing",
+  title: "The Legend of Malay Kucing",
   summary:
     "A disciplined family man fails a strange bar riddle, becomes something half-cat and half-legend, and learns that staying changed may cost less than turning back.",
   detail:
@@ -959,16 +959,29 @@ function initBook() {
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   pageFlip = new PageFlip(bookEl, {
-    width: 480,
-    height: 520,
+    // 640/450 = 1.42 ratio (up from US-008's 480/520 = 0.92), tuned toward
+    // the source art's native 1400x788 (1.78) aspect without pushing the
+    // two-page spread wider than the book-frame can hold at max-width 1180px.
+    width: 640,
+    height: 450,
     size: "stretch",
-    minWidth: 330,
-    maxWidth: 780,
-    minHeight: 360,
-    maxHeight: 800,
+    minWidth: 440,
+    maxWidth: 1040,
+    minHeight: 310,
+    maxHeight: 690,
     usePortrait: true,
     useMouseEvents: false,
-    disableFlipByClick: true,
+    // Must stay false: flipNext()/flipPrev() build their synthetic flip
+    // point from the book's on-screen rect, but disableFlipByClick's
+    // corner check re-derives book-local coordinates from that same point
+    // via convertToBook(), which subtracts the book's viewport offset a
+    // second time. Once the book isn't pinned at viewport y=0 (true here,
+    // since header chrome sits above it), the point lands outside the
+    // corner hit-region and the programmatic flip silently no-ops. This is
+    // the actual root cause of the reported Next-button bug.
+    // useMouseEvents:false already blocks all real pointer input from
+    // reaching the flip engine, so disabling the click-only guard is safe.
+    disableFlipByClick: false,
     showCover: false,
     // page-flip throws on flippingTime <= 0, so reduced motion uses the
     // smallest legal value instead of a literal 0 to keep the flip instant.
@@ -1085,8 +1098,11 @@ function updateChrome() {
     ? `Cover · ${storyPages.length} story pages`
     : `Page ${scene.page} of ${storyPages.length}`;
   const narrationCopy = getNarrationCopy(scene);
-  const pageIndex = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
-  const totalPages = pageFlip ? pageFlip.getPageCount() : bookSpreads.length * 2;
+  // Driven by state.spreadIndex, not pageFlip.getCurrentPageIndex()/getPageCount():
+  // those internal counters lag/drift from the real spread position in this
+  // library, which was leaving Next perpetually enabled past the last page.
+  const isFirst = state.spreadIndex <= 0;
+  const isLast = state.spreadIndex >= bookSpreads.length - 1;
 
   const statusEl = app.querySelector('[data-role="status"]');
   if (statusEl) {
@@ -1107,13 +1123,12 @@ function updateChrome() {
 
   const prevButton = app.querySelector('[data-step="-1"]');
   if (prevButton) {
-    prevButton.disabled = pageIndex <= 0;
-    prevButton.textContent = pageIndex <= 0 ? "At Cover" : "Previous";
+    prevButton.disabled = isFirst;
+    prevButton.textContent = isFirst ? "At Cover" : "Previous";
   }
 
   const nextButton = app.querySelector('[data-step="1"]');
   if (nextButton) {
-    const isLast = pageIndex >= totalPages - 1;
     nextButton.disabled = isLast;
     nextButton.textContent = isLast ? "At Ending" : "Next";
   }
@@ -1170,7 +1185,9 @@ function renderRightPageContent(spread) {
 
 function codexArtSrc(scene) {
   const name =
-    scene.kind === "cover" ? "malay-kucing-cover" : `page-${String(scene.page).padStart(2, "0")}`;
+    scene.kind === "cover"
+      ? "malay-kucing-cover-art"
+      : `page-${String(scene.page).padStart(2, "0")}`;
   return `/malay-kucing-codex/${name}.jpg`;
 }
 
