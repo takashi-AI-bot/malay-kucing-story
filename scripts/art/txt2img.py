@@ -45,6 +45,9 @@ def main():
     if args.lora_dir:
         pipe.load_lora_weights(args.lora_dir)
 
+    pipe.enable_attention_slicing()
+    pipe.enable_vae_slicing()
+
     generator = torch.Generator(device=device).manual_seed(args.seed)
     image = pipe(
         args.prompt,

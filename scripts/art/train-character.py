@@ -79,6 +79,9 @@ def run_dreambooth(python_bin: str) -> None:
             "500",
             "--seed",
             "0",
+            "--mixed_precision",
+            "fp16",
+            "--gradient_checkpointing",
         ],
         check=True,
     )

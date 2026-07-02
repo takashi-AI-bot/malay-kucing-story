@@ -14,10 +14,11 @@ SD1.5 is ~4GB and dreambooth LoRA is a stock diffusers example script.
 ```bash
 python3 -m venv ~/.venvs/malaykucing-art
 source ~/.venvs/malaykucing-art/bin/activate
-pip install diffusers transformers accelerate torch peft safetensors pillow
+pip install diffusers transformers accelerate torch torchvision peft safetensors pillow
 
 git clone https://github.com/huggingface/diffusers ~/diffusers
 export DIFFUSERS_REPO=~/diffusers
+pip install -e ~/diffusers   # examples/ requires a source install, not the pip release
 ```
 
 First run of `design-character.mjs` or `generate-scene.mjs` downloads
