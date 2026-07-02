@@ -934,16 +934,12 @@ function renderApp() {
       </div>
       <footer class="app-controls">
         <div class="app-controls__meta">
-          <p class="app-controls__status" data-role="status"></p>
-          <div class="app-controls__narration">
-            <button
-              type="button"
-              class="narration-button"
-              data-toggle-narration
-              aria-pressed="false"
-            ></button>
-            <p class="app-controls__narration-note" data-role="narration-note"></p>
-          </div>
+          <button
+            type="button"
+            class="narration-button"
+            data-toggle-narration
+            aria-pressed="false"
+          ></button>
         </div>
         <nav class="app-controls__nav" aria-label="Story navigation">
           <button type="button" class="nav-button nav-button--ghost" data-step="-1">Previous</button>
@@ -954,21 +950,38 @@ function renderApp() {
   `;
 }
 
-function initBook() {
+let bookResizeTimer = null;
+
+// page-flip's "stretch" sizing bakes a fixed width/height ratio in at
+// construction time (see calculateBoundsRect() in page-flip's source) and
+// exposes no public method to change it afterward. To fill the viewport
+// edge-to-edge in BOTH dimensions, the ratio must equal
+// containerWidth / (2 * containerHeight) for the CURRENT viewport, so the
+// book is rebuilt from scratch whenever that ratio changes on resize.
+function computeBookSize() {
+  const frame = document.querySelector(".book-frame");
+  const rect = frame.getBoundingClientRect();
+  return {
+    width: Math.max(1, Math.round(rect.width / 2)),
+    height: Math.max(1, Math.round(rect.height)),
+  };
+}
+
+function buildBook() {
+  const frame = document.querySelector(".book-frame");
+  frame.innerHTML = '<div id="book" class="book"></div>';
   const bookEl = document.getElementById("book");
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const { width, height } = computeBookSize();
 
   pageFlip = new PageFlip(bookEl, {
-    // 640/450 = 1.42 ratio (up from US-008's 480/520 = 0.92), tuned toward
-    // the source art's native 1400x788 (1.78) aspect without pushing the
-    // two-page spread wider than the book-frame can hold at max-width 1180px.
-    width: 640,
-    height: 450,
+    width,
+    height,
     size: "stretch",
-    minWidth: 440,
-    maxWidth: 1040,
-    minHeight: 310,
-    maxHeight: 690,
+    minWidth: 200,
+    maxWidth: 4000,
+    minHeight: 140,
+    maxHeight: 3000,
     usePortrait: true,
     useMouseEvents: false,
     // Must stay false: flipNext()/flipPrev() build their synthetic flip
@@ -994,7 +1007,22 @@ function initBook() {
 
   pageFlip.loadFromHTML(buildPageElements());
   attachArtFallbackHandling();
+
+  if (state.spreadIndex > 0) {
+    pageFlip.turnToPage(state.spreadIndex * 2);
+  }
+
   updateChrome();
+}
+
+function handleBookResize() {
+  window.clearTimeout(bookResizeTimer);
+  bookResizeTimer = window.setTimeout(buildBook, 200);
+}
+
+function initBook() {
+  buildBook();
+  window.addEventListener("resize", handleBookResize);
 }
 
 function buildPageElements() {
@@ -1092,33 +1120,17 @@ function handleKeydown(event) {
 }
 
 function updateChrome() {
-  const spread = bookSpreads[state.spreadIndex];
-  const scene = spread.scene;
-  const statusLabel = spread.isCover
-    ? `Cover · ${storyPages.length} story pages`
-    : `Page ${scene.page} of ${storyPages.length}`;
-  const narrationCopy = getNarrationCopy(scene);
   // Driven by state.spreadIndex, not pageFlip.getCurrentPageIndex()/getPageCount():
   // those internal counters lag/drift from the real spread position in this
   // library, which was leaving Next perpetually enabled past the last page.
   const isFirst = state.spreadIndex <= 0;
   const isLast = state.spreadIndex >= bookSpreads.length - 1;
 
-  const statusEl = app.querySelector('[data-role="status"]');
-  if (statusEl) {
-    statusEl.textContent = statusLabel;
-  }
-
   const narrationButton = app.querySelector("[data-toggle-narration]");
   if (narrationButton) {
-    narrationButton.textContent = narrationCopy.buttonLabel;
+    narrationButton.textContent = state.narrationEnabled ? "Narrator On" : "Narrator Off";
     narrationButton.classList.toggle("narration-button--on", state.narrationEnabled);
     narrationButton.setAttribute("aria-pressed", String(state.narrationEnabled));
-  }
-
-  const narrationNote = app.querySelector('[data-role="narration-note"]');
-  if (narrationNote) {
-    narrationNote.textContent = narrationCopy.note;
   }
 
   const prevButton = app.querySelector('[data-step="-1"]');
@@ -1155,16 +1167,8 @@ function renderRightPageContent(spread) {
 
   if (spread.isCover) {
     return `
-      <div class="book-page__inner book-page__inner--text">
-        <header class="scene__header scene__header--cover">
-          <p class="scene__label">${escapeHtml(scene.label)}</p>
-          <h1 class="scene__title">${escapeHtml(scene.title)}</h1>
-          <p class="scene__lede">${escapeHtml(scene.summary)}</p>
-          <p class="scene__detail">${escapeHtml(scene.detail)}</p>
-          <div class="scene__actions">
-            <button type="button" class="nav-button" data-jump-spread="1">Begin Page 1</button>
-          </div>
-        </header>
+      <div class="book-page__inner book-page__inner--text book-page__inner--cover-title">
+        <h1 class="scene__title scene__title--cover-only">${escapeHtml(scene.title)}</h1>
       </div>
     `;
   }
@@ -1184,11 +1188,10 @@ function renderRightPageContent(spread) {
 }
 
 function codexArtSrc(scene) {
-  const name =
-    scene.kind === "cover"
-      ? "malay-kucing-cover-art"
-      : `page-${String(scene.page).padStart(2, "0")}`;
-  return `/malay-kucing-codex/${name}.jpg`;
+  if (scene.kind === "cover") {
+    return "/malay-kucing-codex/malay-kucing-cover-art-1.png";
+  }
+  return `/malay-kucing-codex/page-${String(scene.page).padStart(2, "0")}.jpg`;
 }
 
 function renderArtSlot(scene) {
@@ -1417,57 +1420,6 @@ function stopActiveAudio() {
 function updateNarrationStatus(status) {
   state.narrationStatus = status;
   updateChrome();
-}
-
-function getNarrationCopy(scene) {
-  if (!hasSceneAudio(scene)) {
-    return {
-      buttonLabel: state.narrationEnabled ? "Narration On" : "Narration Off",
-      note: state.narrationEnabled
-        ? "Narration stays enabled, but this page is text-only."
-        : "This page has no audio. The story stays complete without it.",
-    };
-  }
-
-  if (!state.narrationEnabled) {
-    return {
-      buttonLabel: "Narration Off",
-      note: "Current page audio is muted.",
-    };
-  }
-
-  if (state.narrationStatus === "playing") {
-    return {
-      buttonLabel: "Narration On",
-      note: "Current page audio is playing.",
-    };
-  }
-
-  if (state.narrationStatus === "loading") {
-    return {
-      buttonLabel: "Narration On",
-      note: "Current page audio is loading.",
-    };
-  }
-
-  if (state.narrationStatus === "ended") {
-    return {
-      buttonLabel: "Narration On",
-      note: "Current page audio finished. Step pages or toggle to replay.",
-    };
-  }
-
-  if (state.narrationStatus === "blocked") {
-    return {
-      buttonLabel: "Narration On",
-      note: "Audio is ready, but your browser blocked autoplay on this page.",
-    };
-  }
-
-  return {
-    buttonLabel: "Narration On",
-    note: "Current page audio is ready.",
-  };
 }
 
 function readNarrationPreference() {

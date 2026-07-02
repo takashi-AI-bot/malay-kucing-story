@@ -44,16 +44,16 @@ button:focus-visible {
 }
 
 .app-shell {
-  min-height: 100dvh;
-  padding: 16px;
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
 }
 
 .book-frame {
-  width: min(1180px, 100%);
+  width: 100%;
   display: flex;
   justify-content: center;
   flex: 1 1 auto;
@@ -63,19 +63,12 @@ button:focus-visible {
 .book {
   width: 100%;
   height: 100%;
-  max-width: 1180px;
 }
 
 @media (min-width: 900px) {
-  .app-shell {
-    height: 100dvh;
-    overflow: hidden;
-  }
-
   .book-frame {
-    width: auto;
-    max-width: min(1180px, 100%);
-    aspect-ratio: 1280 / 450;
+    width: 100%;
+    height: 100%;
   }
 }
 
@@ -143,6 +136,23 @@ button:focus-visible {
   padding: 26px 28px;
 }
 
+.book-page__inner::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  z-index: 3;
+  pointer-events: none;
+  border: 2px solid rgba(120, 88, 40, 0.55);
+  box-shadow:
+    inset 0 0 0 3px rgba(247, 239, 221, 0.85),
+    inset 0 0 0 5px rgba(120, 88, 40, 0.35);
+  background:
+    radial-gradient(circle at 0 0, rgba(120, 88, 40, 0.55) 0 3px, transparent 4px) 0 0 / 28px 28px no-repeat,
+    radial-gradient(circle at 100% 0, rgba(120, 88, 40, 0.55) 0 3px, transparent 4px) 100% 0 / 28px 28px no-repeat,
+    radial-gradient(circle at 0 100%, rgba(120, 88, 40, 0.55) 0 3px, transparent 4px) 0 100% / 28px 28px no-repeat,
+    radial-gradient(circle at 100% 100%, rgba(120, 88, 40, 0.55) 0 3px, transparent 4px) 100% 100% / 28px 28px no-repeat;
+}
+
 .book-page--left .book-page__inner {
   border-right: 1px solid var(--line);
 }
@@ -181,16 +191,43 @@ button:focus-visible {
     0 16px 34px rgba(28, 23, 16, 0.2);
 }
 
+.scene-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border: 10px solid;
+  border-image: linear-gradient(155deg, #a89a7f 0%, #6d6353 35%, #45403a 60%, #85795f 100%) 1;
+  box-shadow:
+    inset 0 0 0 2px rgba(20, 17, 12, 0.55),
+    inset 0 3px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -4px 9px rgba(0, 0, 0, 0.5);
+  background:
+    radial-gradient(circle at 5px 5px, rgba(20, 17, 12, 0.6) 0 3px, transparent 4px) 0 0 / 20px 20px no-repeat,
+    radial-gradient(circle at calc(100% - 5px) 5px, rgba(20, 17, 12, 0.6) 0 3px, transparent 4px) 100% 0 / 20px 20px no-repeat,
+    radial-gradient(circle at 5px calc(100% - 5px), rgba(20, 17, 12, 0.6) 0 3px, transparent 4px) 0 100% / 20px 20px no-repeat,
+    radial-gradient(circle at calc(100% - 5px) calc(100% - 5px), rgba(20, 17, 12, 0.6) 0 3px, transparent 4px) 100% 100% / 20px 20px no-repeat;
+}
+
 .scene-art__image {
   display: none;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: #1b150e;
+  object-fit: contain;
+  background:
+    radial-gradient(circle at 14% 20%, rgba(120, 88, 40, 0.3) 0 9px, transparent 13px),
+    radial-gradient(circle at 86% 80%, rgba(120, 88, 40, 0.26) 0 10px, transparent 14px),
+    radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.45) 100%),
+    linear-gradient(180deg, #2a2015 0%, #1b150e 55%, #100c07 100%);
   filter: brightness(1.15) saturate(1.05) sepia(0.06);
 }
 
 .scene-art--fallback .scene-art__image {
+  display: none;
+}
+
+.scene-art--fallback::after {
   display: none;
 }
 
@@ -241,14 +278,41 @@ button:focus-visible {
   font-size: clamp(2.1rem, 3.6vw, 3.2rem);
 }
 
+.book-page__inner--cover-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.scene__title--cover-only {
+  font-size: clamp(2.6rem, 6vw, 5rem);
+}
+
 .scene__lede,
 .scene__detail,
-.scene__paragraph,
 .scene__quote,
 .scene__list,
 .scene__motifs li {
   font-size: clamp(0.98rem, 1.1vw, 1.05rem);
   line-height: 1.7;
+}
+
+.scene__paragraph {
+  font-size: 1.05rem;
+  line-height: 1.75;
+}
+
+@media (min-width: 900px) {
+  .scene__paragraph {
+    font-size: 1.15rem;
+  }
+}
+
+@media (min-width: 1400px) {
+  .scene__paragraph {
+    font-size: 1.3rem;
+  }
 }
 
 .scene__lede {
@@ -268,7 +332,11 @@ button:focus-visible {
   margin-top: 16px;
 }
 
-.scene__paragraph,
+.scene__paragraph {
+  margin: 0;
+  color: var(--ink);
+}
+
 .scene__quote,
 .scene__list {
   margin: 0;
@@ -399,70 +467,58 @@ button:focus-visible {
 }
 
 .app-controls {
-  width: min(1180px, 100%);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 22px;
-  border-radius: 20px;
-  background: var(--surface);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
 }
 
 .app-controls__meta {
-  display: grid;
-  gap: 10px;
-}
-
-.app-controls__status {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-
-.app-controls__narration {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  pointer-events: auto;
 }
 
 .narration-button {
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid rgba(28, 23, 16, 0.16);
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  background: rgba(28, 23, 16, 0.04);
-  color: var(--ink);
+  background: rgba(20, 16, 10, 0.3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: rgba(255, 251, 241, 0.78);
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
   cursor: pointer;
+  opacity: 0.7;
   transition:
-    transform 180ms var(--ease-out),
+    opacity 180ms var(--ease-out),
     background-color 180ms var(--ease-out),
     border-color 180ms var(--ease-out);
 }
 
 .narration-button:hover {
-  transform: translateY(-1px);
+  opacity: 1;
 }
 
 .narration-button--on {
-  border-color: transparent;
-  background: var(--scene-accent, var(--accent));
-  color: var(--mark);
-}
-
-.app-controls__narration-note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
+  opacity: 0.85;
+  border-color: rgba(194, 130, 58, 0.5);
+  background: rgba(194, 130, 58, 0.2);
+  color: #f5ddb0;
 }
 
 .app-controls__nav {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  pointer-events: auto;
 }
 
 .nav-button {
@@ -540,26 +596,23 @@ button:focus-visible {
 }
 
 @media (max-width: 720px) {
-  .app-shell {
-    padding: 14px;
-  }
-
   .book-page__inner {
     padding: 20px;
   }
 
-  .app-controls {
-    flex-direction: column;
-    align-items: flex-start;
+  .app-controls__meta {
+    top: 10px;
+    left: 10px;
   }
 
   .app-controls__nav {
-    width: 100%;
+    bottom: 10px;
+    right: 10px;
   }
 
-  .narration-button,
   .nav-button {
-    width: 100%;
+    min-width: 0;
+    padding: 10px 14px;
   }
 
   .scene__interaction-button {
