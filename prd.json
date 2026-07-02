@@ -141,6 +141,24 @@
       "priority": 9,
       "passes": true,
       "notes": "Direct user screenshot feedback after US-008 shipped. The Next-button bug is the most important item here — it's a functional regression, not a polish request, verify it with an actual click-through, not just a green build. The crop-vs-dead-space tension (adapt to image resolution vs fill the whole page) is inherently a trade, not a contradiction to solve perfectly — document whatever ratio is chosen and why in progress.txt so it isn't re-litigated next round."
+    },
+    {
+      "id": "US-010",
+      "title": "Mobile responsiveness pass",
+      "description": "Only one narrow-viewport breakpoint exists today (`@media (max-width: 720px)` in src/styles.css:587), tuned for tablet-ish widths, and PageFlip's usePortrait single-page mode has never been verified at true phone widths (320-430px). Fix mobile end to end: (1) src/styles.css:587 720px block — add a small-phone tier (max-width: 480px or similar), raise .narration-button (currently min-height:38px at styles.css:472-473) to min-height:44px at both the new tier and the existing 720px tier so it clears the iOS/WCAG 44px tap-target floor; confirm .nav-button (styles.css:513-528, currently min-height:46px, shrinks to ~40px effective at 720px per its padding override at styles.css:602-605) also stays >=44px in the new tier. (2) src/styles.css .scene__paragraph clamp() (styles.css:290-324, currently clamp floor ~0.98rem/15.68px) — confirm/adjust so computed font-size never drops below 15px at 320px viewport width. (3) src/styles.css .app-controls__meta / .app-controls__nav (styles.css:465-511, absolute-positioned top/left/bottom/right insets) — check for overlap with book content at <=375px width, tighten insets in the new small-phone tier if they crowd the page. (4) src/main.js computeBookSize() (main.js:961-968) — confirm its width/2 math doesn't produce an off-by-one or squeeze right at PageFlip's internal portrait-mode threshold; PageFlip's own usePortrait:true (already set, main.js:985) decides single-vs-double page, this function only feeds it target dimensions. Do not touch the existing US-008 object-fit:cover art fix, the US-009 click-driven Next/Prev fix (disableFlipByClick:false), or the US-008 .book-page::before aging texture. There is an unrelated, unscoped, stashed WIP at `git stash@{0}` (\"pre-US-009 unscoped mobile-reader WIP\") that builds a full bypass-PageFlip single-column mobile layout — it is out of scope for this story, do not apply or merge it; it predates and conflicts with US-008/US-009 fixes. Only consider a non-PageFlip fallback if AC-3 below cannot be made to pass through CSS/config tuning alone, and if so flag that decision explicitly in progress.txt rather than silently reviving the stash.",
+      "acceptanceCriteria": [
+        "Playwright CLI (npm exec --yes -- @playwright/cli@0.1.15, matching this project's established pattern) resizes to 375x667 and 390x844 and checks document.documentElement.scrollWidth <= document.documentElement.clientWidth on the cover plus all 15 story pages (16 checks per viewport, 32 total) — zero overflow.",
+        "At 375x667, getBoundingClientRect() on .nav-button, .narration-button, and .scene__interaction-button (when present on a page) all report height >= 44 and width >= 44.",
+        "At 375x667, .book-page.offsetWidth is within 5px of .book-frame's width (PageFlip is in single-page portrait mode, not a squeezed two-page spread).",
+        "At 375x667, clicking Next 15 times from the cover advances through all 15 story pages in order (re-run of the US-009 click-flip check at mobile viewport width) — captured via Playwright, not asserted in prose.",
+        "getComputedStyle() on .scene__paragraph reports font-size >= 15px at 320px viewport width.",
+        "Screenshots at 320/375/430/600px (saved during the Playwright run) show no visually broken/overlapping nav or art layout — human/model visual confirmation noted in progress.txt.",
+        "npm run build passes.",
+        "Desktop regression check: a 1600x900 screenshot after these changes shows no visible layout change from before (same book size/position/text layout at desktop width)."
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Scope is CSS breakpoint tuning + PageFlip portrait-mode verification, not a rewrite. The stashed mobile-reader WIP (stash@{0}) is prior art for a heavier fallback approach if this scoped fix proves insufficient — reference it, don't apply it blind, it's stale against US-008/US-009."
     }
   ]
 }
