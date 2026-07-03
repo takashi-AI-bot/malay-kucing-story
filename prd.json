@@ -157,7 +157,7 @@
         "Desktop regression check: a 1600x900 screenshot after these changes shows no visible layout change from before (same book size/position/text layout at desktop width)."
       ],
       "priority": 10,
-      "passes": false,
+      "passes": true,
       "notes": "Scope is CSS breakpoint tuning + PageFlip portrait-mode verification, not a rewrite. The stashed mobile-reader WIP (stash@{0}) is prior art for a heavier fallback approach if this scoped fix proves insufficient — reference it, don't apply it blind, it's stale against US-008/US-009."
     }
   ]

@@ -613,10 +613,53 @@ button:focus-visible {
   .nav-button {
     min-width: 0;
     padding: 10px 14px;
+    /* Nav sits in a fixed overlay above the scrollable single page in
+       portrait, so it can land on top of text at any scroll position, not
+       just the end. Translucency + blur keeps that overlap legible instead
+       of stamping an opaque block over the story text. */
+    background: rgba(20, 16, 10, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .narration-button {
+    min-height: 44px;
   }
 
   .scene__interaction-button {
     width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .book-page__inner {
+    padding: 16px 14px 64px;
+  }
+
+  .app-controls__meta {
+    top: 8px;
+    left: 8px;
+  }
+
+  .app-controls__nav {
+    bottom: 8px;
+    right: 8px;
+    gap: 8px;
+  }
+
+  .narration-button {
+    min-height: 44px;
+  }
+
+  .nav-button {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .scene__interaction-button {
+    min-height: 44px;
   }
 }
 

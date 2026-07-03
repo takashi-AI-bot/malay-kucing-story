@@ -841,6 +841,12 @@ const state = {
 
 let pageFlip = null;
 
+// page-flip switches to single-page "portrait" mode internally when the
+// container is narrower than 2 * minWidth (calculateBoundsRect() in
+// page-flip's source). Shared so computeBookSize() below can mirror that
+// same decision, and passed as the PageFlip config's minWidth in buildBook().
+const BOOK_PORTRAIT_MIN_WIDTH = 240;
+
 runStoryChecks();
 renderApp();
 initBook();
@@ -954,17 +960,37 @@ let bookResizeTimer = null;
 
 // page-flip's "stretch" sizing bakes a fixed width/height ratio in at
 // construction time (see calculateBoundsRect() in page-flip's source) and
-// exposes no public method to change it afterward. To fill the viewport
-// edge-to-edge in BOTH dimensions, the ratio must equal
-// containerWidth / (2 * containerHeight) for the CURRENT viewport, so the
-// book is rebuilt from scratch whenever that ratio changes on resize.
+// exposes no public method to change it afterward. In landscape (two-page)
+// mode the ratio must equal containerWidth / (2 * containerHeight) to fill
+// the viewport edge-to-edge in both dimensions. In portrait (single-page)
+// mode it must instead equal the FULL containerWidth / containerHeight —
+// passing the halved landscape width here while the library ends up in
+// portrait mode makes it re-derive a too-narrow page height from that
+// half-width ratio and clamp the single visible page back down to roughly
+// half the viewport width, squeezed and tall. The book is rebuilt from
+// scratch whenever this ratio changes on resize.
+function isPortraitBook() {
+  const frame = document.querySelector(".book-frame");
+  return frame.getBoundingClientRect().width < 2 * BOOK_PORTRAIT_MIN_WIDTH;
+}
+
 function computeBookSize() {
   const frame = document.querySelector(".book-frame");
   const rect = frame.getBoundingClientRect();
   return {
-    width: Math.max(1, Math.round(rect.width / 2)),
+    width: Math.max(1, Math.round(isPortraitBook() ? rect.width : rect.width / 2)),
     height: Math.max(1, Math.round(rect.height)),
   };
+}
+
+// Each spread is built as two physical pages (see buildPageElements()): an
+// even-indexed art page and an odd-indexed text page. In landscape both show
+// together, so either index anchors the same visible spread. In portrait
+// only one physical page is visible at a time — landing on the even/art
+// index would show a picture with no story text, so target the odd/text
+// index there instead.
+function targetPhysicalPage(spreadIndex) {
+  return spreadIndex * 2 + (isPortraitBook() ? 1 : 0);
 }
 
 function buildBook() {
@@ -978,7 +1004,7 @@ function buildBook() {
     width,
     height,
     size: "stretch",
-    minWidth: 200,
+    minWidth: BOOK_PORTRAIT_MIN_WIDTH,
     maxWidth: 4000,
     minHeight: 140,
     maxHeight: 3000,
@@ -1009,7 +1035,7 @@ function buildBook() {
   attachArtFallbackHandling();
 
   if (state.spreadIndex > 0) {
-    pageFlip.turnToPage(state.spreadIndex * 2);
+    pageFlip.turnToPage(targetPhysicalPage(state.spreadIndex));
   }
 
   updateChrome();
@@ -1064,11 +1090,15 @@ function stepSpread(delta) {
     return;
   }
 
-  if (delta > 0) {
-    pageFlip.flipNext();
-  } else {
-    pageFlip.flipPrev();
-  }
+  // flipNext()/flipPrev() turn one physical page at a time, which is a full
+  // spread (art + text) in landscape's two-page layout but only half a
+  // spread in portrait's single-page layout (art and text are still
+  // separate physical pages internally, see buildPageElements()) — leaving
+  // portrait users needing two taps per story page. Target the physical
+  // page directly instead, so one Next tap always advances exactly one
+  // full spread in both layouts.
+  const target = Math.min(Math.max(state.spreadIndex + delta, 0), bookSpreads.length - 1);
+  pageFlip.flip(targetPhysicalPage(target));
 }
 
 function jumpToSpread(spreadIndex) {
@@ -1077,7 +1107,7 @@ function jumpToSpread(spreadIndex) {
   }
 
   const clamped = Math.min(Math.max(spreadIndex, 0), bookSpreads.length - 1);
-  pageFlip.flip(clamped * 2);
+  pageFlip.flip(targetPhysicalPage(clamped));
 }
 
 function handleAppClick(event) {
