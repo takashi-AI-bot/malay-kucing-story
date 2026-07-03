@@ -8,6 +8,7 @@ Started: 2026-07-01
 - Scene navigation routes through the `PageFlip` instance (`pageFlip.flipNext()/flipPrev()/flip()`); the cover is spread index `0` and story pages follow in order via `bookSpreads`.
 - Visual art direction should stay close to `storyPages` in `src/main.js`, with `runStoryChecks()` enforcing variant coverage and adjacent-page contrast.
 - Optional media should stay scene-local via `audioSrc`, while one narration controller handles playback, persistence, and missing-asset fallback centrally.
+- Bespoke scene beats belong in `renderSceneEffect()` as per-effect markup, with CSS animation families keyed by `scene.effect.key`; reusing one generic overlay grammar across every wow beat reads cheap fast.
 
 ---
 ## 2026-07-01 - US-001
@@ -97,4 +98,24 @@ Started: 2026-07-01
 - Learnings:
   - `page-flip`'s `flipNext()`/`flipPrev()` turn exactly one physical page, not one logical "spread" — that distinction is invisible in landscape (where a spread is always shown as a 2-page unit) but surfaces directly in portrait/single-page mode, where each physical page (including internal art/text page splits) is its own turn. Anything that needs "one user action = one logical page" consistently across both layouts should target the physical page index directly via `pageFlip.flip(index)` rather than relying on `flipNext()/flipPrev()`'s one-physical-page-per-call semantics.
   - A CSS/config-only fix was sufficient for the portrait single-page width bug (AC-3), so the stashed bypass-PageFlip mobile-reader WIP (`git stash@{0}`) was not needed and was left untouched, per the story's explicit fallback-only guidance.
+---
+## 2026-07-04 - Manual wow-pass + Ralph recalibration
+- Added a stronger cover presentation, page-progress charm, authored scene effects, auto-play scene beats, small replay controls, and lightweight synthesized sound cues in `src/main.js`/`src/styles.css`.
+- Reverted art pages from `object-fit: cover` back to `object-fit: contain` after live review showed character crops varying badly across screen resolutions; preserving the full character composition is the correct tradeoff even though it reintroduces letterboxing.
+- Fixed the text-page frame bug by moving scroll into an inner `.book-page__scroll` container so the ornamental right-page frame stays anchored while long text content scrolls.
+- Current remaining gap is not baseline functionality; it is presentation quality. The experience now works, but the strongest beats still need bespoke animation and real ambient sound to genuinely wow a viewer.
+- `prd.json` was reset for Ralph to a fresh remaining-story queue (US-011 through US-015) so unattended execution does not churn through already-passed legacy stories or abandoned directions.
+- Recommended Ralph order:
+  - US-011 bespoke hero-beat animation
+  - US-012 ambient audio and scene stings
+  - US-013 first-30-seconds pacing pass
+  - US-014 mobile composition/effect tuning
+  - US-015 final PRD audit and presentation smoke
+---
+## 2026-07-04 - US-011
+- Replaced the shared wow-beat overlay for page 3, page 4, and page 15 with bespoke effect templates: page 3 now flashes a cursed bill sheet with equation/verdict sparks, page 4 uses a transformation aura plus claw-strike grammar, and page 15 resolves with moonlit legend trails and star twinkles instead of recycled beam/ring motion.
+- Files changed: `src/main.js`, `src/styles.css`, `prd.json`, `progress.txt`
+- Learnings:
+  - Generic overlay primitives are fine for secondary beats, but the hero scenes need effect-specific DOM shapes first; CSS recolors alone do not survive screenshot comparison.
+  - Reduced-motion coverage has to include nested effect particles, not just direct overlay children, once bespoke templates start nesting spans.
 ---

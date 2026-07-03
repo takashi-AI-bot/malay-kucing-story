@@ -1,164 +1,84 @@
 {
   "project": "MalayKucing",
-  "branchName": "feature/story-pages-narration-visuals",
-  "description": "Build interactive story pages, an optional narration toggle, and an authored page-by-page visual system for the Malay Kucing storybook site.",
+  "branchName": "feature/storybook-wow-pass",
+  "description": "Finish the Malay Kucing storybook as a presentation-grade interactive storybook by upgrading the strongest magic beats, adding real ambient sound treatment, tightening the first 30 seconds, rechecking mobile composition, and closing the remaining PRD gaps.",
   "userStories": [
     {
-      "id": "US-001",
-      "title": "Structured story data and scene renderer",
-      "description": "Replace the static cover stub with a data-driven cover plus scene renderer that can show every Malay Kucing story page and enforce page navigation bounds.",
+      "id": "US-011",
+      "title": "Bespoke hero-beat animation pass",
+      "description": "Replace the current generic CSS effect language on the strongest scenes with custom, scene-specific animation for page 3, page 4, and page 13 or page 15 so the wow moments feel authored instead of reused.",
       "acceptanceCriteria": [
-        "All story pages exist as structured objects in code.",
-        "The app can render the cover and any story page by index.",
-        "Prev/next controls cannot move before the first page or after the last page."
+        "Page 3 uses a bespoke bill effect distinct from the transformation, fog, threshold, and ending effects.",
+        "Page 4 uses a bespoke transformation effect distinct from every other scene effect.",
+        "At least one final-act scene (page 13 or page 15) uses a bespoke effect distinct from page 3 and page 4.",
+        "The three bespoke scenes are visually different enough that a screenshot comparison does not read as the same effect recolored.",
+        "Reduced-motion mode still keeps story flow functional and disables nonessential motion.",
+        "npm run build passes."
       ],
       "priority": 1,
       "passes": true,
-      "notes": "Foundation story. No narration or visual polish should block this."
+      "notes": "Current state: scene effects exist and auto-play once, but page 3/4/11/15 still share too much visual grammar. This is the top presentation gap."
     },
     {
-      "id": "US-002",
-      "title": "Page-by-page visual system",
-      "description": "Introduce full-bleed scene compositions, named page variants, and reduced-motion-safe transitions so the story feels authored instead of template-driven.",
+      "id": "US-012",
+      "title": "Ambient audio and scene stings",
+      "description": "Add tasteful ambient sound design and short authored scene stings so the storybook has real sensory pacing beyond narration and the current tiny synthesized cues.",
       "acceptanceCriteria": [
-        "At least 5 distinct visual variants are implemented and assigned intentionally across story pages.",
-        "Each page differs from the previous page by variant, composition, or accent treatment.",
-        "Reduced-motion mode still preserves the full story flow."
+        "The opening/cover has an ambient sound treatment that can be heard after a user interaction unlocks audio.",
+        "At least 4 story scenes have distinct short sound stings or atmosphere cues tied to their scene beat.",
+        "A single audio control model handles narration plus ambience/effects without overlapping into broken playback.",
+        "Audio is never required to understand the story and can be turned off cleanly.",
+        "Missing optional sound assets do not break navigation or rendering.",
+        "npm run build passes."
       ],
       "priority": 2,
-      "passes": true,
-      "notes": "Depends on US-001."
+      "passes": false,
+      "notes": "The current Web Audio tones are placeholders. Keep the treatment restrained; no constant soundtrack soup."
     },
     {
-      "id": "US-003",
-      "title": "Narration toggle and resilient audio controller",
-      "description": "Add optional narration controls that can play or mute scene audio without making narration mandatory or breaking when an audio asset is missing.",
+      "id": "US-013",
+      "title": "First-30-seconds pacing pass",
+      "description": "Polish the cover-to-page-1-to-page-3 presentation path so the first 30 seconds feel intentional, premium, and presentation-ready for a conservative reviewer.",
       "acceptanceCriteria": [
-        "Narration toggle is visible in the UI.",
-        "Toggling narration changes playback state for the current page.",
-        "Missing audio assets do not break story navigation or rendering."
+        "The cover, page 1, and page 3 feel like a deliberate opening sequence rather than three independent pages.",
+        "The opening sequence includes at least one timing or transition refinement beyond the current default page turn.",
+        "The cover copy remains concise and does not add a large block of explanatory text.",
+        "The opening path still works on both desktop two-page view and portrait single-page view.",
+        "npm run build passes."
       ],
       "priority": 3,
-      "passes": true,
-      "notes": "Use static/pre-generated audio only. No live Kokoro inference in the browser."
+      "passes": false,
+      "notes": "This is about pacing and presentation, not adding more story text."
     },
     {
-      "id": "US-004",
-      "title": "Interaction polish and responsive finishing pass",
-      "description": "Add scene-specific micro-interactions, mobile polish, and final smoke validation so the feature reads as a finished mini-product.",
+      "id": "US-014",
+      "title": "Mobile composition and effect tuning pass",
+      "description": "Retune the current contained art, fixed-frame text page, and scene-effect timings specifically for phone-width reading so mobile is not merely functional but still intentional.",
       "acceptanceCriteria": [
-        "At least 3 scenes include a purposeful interaction cue or reveal.",
-        "The full story remains usable on mobile.",
-        "Manual smoke checks are completed and npm run build passes."
+        "At 320px, 375px, and 430px widths, art pages keep the subject intact without broken framing or overlapping UI.",
+        "Right-page frame remains visually anchored while long text pages scroll at those widths.",
+        "Scene-effect timing and placement do not obscure the main character or key text on small screens.",
+        "No horizontal overflow is introduced on cover or story pages.",
+        "npm run build passes."
       ],
       "priority": 4,
-      "passes": true,
-      "notes": "Finishing story after layout, visuals, and narration exist."
+      "passes": false,
+      "notes": "Do not regress the recent `object-fit: contain` and fixed-frame scroll fix."
     },
     {
-      "id": "US-005",
-      "title": "Dr Seuss-style whimsical re-theme",
-      "description": "Re-theme the interactive storybook UI into a Dr Seuss-style whimsical look — playful rounded typography, bright per-page palettes, a recurring illustrated mascot character (inline SVG, 3-4 pose variants), and bouncy motion — layered over the existing 15-page narrative without rewriting story text. Touches src/styles.css (:root tokens, bounce easing) and src/main.js (7 existing palette entries in pageArtDirection, new renderMascot() wired into renderCover/renderStoryPage). No new dependencies.",
+      "id": "US-015",
+      "title": "Final PRD gap audit and presentation smoke",
+      "description": "Audit the live implementation against docs/PRD.md, close any remaining must-have regressions, and record a final evidence pass in progress.txt.",
       "acceptanceCriteria": [
-        "styles.css defines a rounded/playful font-family stack replacing Georgia as the primary body font (grep confirms no Georgia).",
-        "At least 5 distinct palette entries have unique accent colors and every storyPages entry maps to one via pageArtDirection.",
-        "A reusable mascot render function exists in main.js and is invoked once per rendered scene (16 call sites: cover + 15 pages).",
-        "Scene entry transition/animation uses a bounce/overshoot easing curve distinct from the existing --ease-out token.",
-        "Reduced-motion path still renders mascot and palette styling; only animation/transition is disabled.",
-        "Existing narration toggle and prev/next bounds logic (toggleNarration, clampSceneIndex, setSceneIndex) has zero diff.",
-        "npm run build passes."
+        "Each PRD must-have item is marked as done, weak, or missing in progress.txt.",
+        "Any missing must-have item is either implemented in this story or explicitly documented as a remaining gap with reason.",
+        "Desktop smoke and mobile smoke are both rerun after the final polish stories land.",
+        "npm run build passes.",
+        "When this story is complete, all remaining userStories in prd.json are marked passes:true."
       ],
       "priority": 5,
-      "passes": true,
-      "notes": "Depends on US-001/US-002 (uses pageArtDirection + scene--variant hooks already in place). One commit for the whole re-theme."
-    },
-    {
-      "id": "US-006",
-      "title": "Local character-consistent art pipeline",
-      "description": "Offline dev-script pipeline that designs and locks a visual character for Malay Kucing, then generates scene illustrations from it, using local SD1.5 + LoRA dreambooth (huggingface/diffusers) on-device. Zero API key, zero runtime dependency added to the shipped site. Reference image (public/storybook.jpeg) is a style/layout reference only; the Malay Kucing story characters (Falco, Ann G, the half-cat transformation) have no prior visual design and must be designed before any fine-tune can run.",
-      "acceptanceCriteria": [
-        "scripts/art/design-character.mjs generates an 8-image candidate batch from one fixed character prompt into art-src/character-candidates/.",
-        "scripts/art/train-character.py LoRA dreambooth fine-tunes SD1.5 on the first 3 candidates from art-src/character-candidates/ (deterministic selection, no human review) with a unique token, checkpointed to art-src/malaykucing-lora/.",
-        "scripts/art/generate-scene.mjs takes a story page slug + prompt and writes a PNG to public/story-art/<slug>.png using the fine-tuned LoRA.",
-        "package.json dependencies (runtime) has zero new entries; diffusers/torch tooling lives in a standalone Python venv only.",
-        "npm run build passes with zero files present in public/story-art/ (pipeline is optional at build time)."
-      ],
-      "priority": 6,
       "passes": false,
-      "notes": "Swapped from an earlier FLUX (mlx-examples) design at explicit user request: FLUX's weight set is ~34GB, SD1.5 is ~4GB. Decoupled from US-007 by design: US-007 falls back to existing SVG/CSS visuals when public/story-art/<slug>.png is absent. LoRA dreambooth (500 steps, rank 16) takes roughly 10-20min on a 16GB M2 via MPS. Character selection is auto-picked (first 3 candidates, no human review) per explicit user choice to run this unattended — quality of the locked character design is not human-curated. Pipeline scripts rewritten and grounded against huggingface/diffusers source (train_dreambooth_lora.py args, StableDiffusionPipeline/load_lora_weights API) — not yet executed for real; reset to passes:false pending a real run or re-verification."
-    },
-    {
-      "id": "US-007",
-      "title": "Two-column open-book spread (StPageFlip)",
-      "description": "Replace the single-panel scene renderer with a real two-page open-book spread using StPageFlip (npm page-flip, first runtime dependency in this project), split-narrative pagination across left/right pages, and click-only navigation (no drag/swipe, matching the existing interaction decision). Requires inverting renderApp() from full-innerHTML-replace to mount-once via pageFlip.loadFromHTML().",
-      "acceptanceCriteria": [
-        "page-flip is added to package.json dependencies; npm install and npm run build succeed.",
-        "renderApp() mounts all spreads once via pageFlip.loadFromHTML() at init; grep confirms no app.innerHTML = inside setSceneIndex.",
-        "storyPages content is re-chunked into a new bookSpreads structure (left/right page pairs, continuous text flow) derived from the existing 15 storyPages entries.",
-        "Prev/next controls call pageFlip.flipNext()/flipPrev(); PageFlip is constructed with useMouseEvents:false and disableFlipByClick:true.",
-        "PageFlip is constructed with usePortrait:true so narrow viewports show one page and wide viewports show a two-page spread.",
-        "Each spread's art slot renders public/story-art/<slug>.png when present and falls back to the existing SVG mascot/CSS scene when absent.",
-        "prefers-reduced-motion sets flippingTime:0 on the PageFlip instance while spread layout and navigation remain functional.",
-        "npm run build passes."
-      ],
-      "priority": 7,
-      "passes": true,
-      "notes": "Depends on US-001/US-002 for storyPages source data. Does not depend on US-006 completing (art fallback decouples them). Risk: narration-toggle/interaction-reveal state currently re-rendered per nav in renderStoryPage must become post-mount DOM mutation or pageFlip.updateFromHtml() calls instead of relying on full re-render — verify no regression against US-003/US-004 acceptance criteria."
-    },
-    {
-      "id": "US-008",
-      "title": "Full-bleed art pages, aged-manuscript texture, brighter images",
-      "description": "Art currently renders as a small inset plate (object-fit: contain inside a padded mat) leaving large empty margins on the art page, per user screenshot feedback. Also the current sepia/contrast filter over-darkens already-dark night scenes, and the page background reads as plain cream rather than an aged book. Fix all three in src/styles.css and src/main.js: (1) .scene-art must fill the full art-page area (position: absolute; inset: <=12px on .book-page__inner--art with padding reduced to <=12px) with .scene-art__image using object-fit: cover, width/height 100% — no fixed aspect-ratio box, no dead space, image always fills its frame edge-to-edge. (2) Widen the physical page shape so cover-crop loses less of the source image: in initBook()'s `new PageFlip(...)` config raise width to >=460 and height to <=530 (closer to square than the current 380x560 portrait), raise maxWidth/maxHeight/minWidth/minHeight proportionally, and update .book-frame's aspect-ratio in styles.css to match (2x new width / new height). Do not remove usePortrait:true or the existing mobile single-page fallback. (3) Replace the scene-art__image filter (currently `sepia(0.14) contrast(1.03)`, which crushes shadows) with a brightness-forward filter: `brightness(1.15) saturate(1.05) sepia(0.06)` or similar where brightness factor is >1.1 and no contrast() term is present. (4) Add a page-wide aged-parchment texture distinct from the current faint corner gradients: a new layer (::before pseudo-element or additional background layer on .book-page) using only CSS gradients (radial-gradient age spots/foxing + top/bottom vignette), composited with mix-blend-mode: multiply, applied across both left and right pages (not just the art page) so text pages look aged too.",
-      "acceptanceCriteria": [
-        "styles.css: .scene-art rule includes position: absolute and an inset (or equivalent full-fill positioning), not the old padded flex-centered box.",
-        "styles.css: .scene-art__image rule includes object-fit: cover and width/height 100%; grep confirms no remaining `aspect-ratio: 16 / 9` tied to .scene-art__image.",
-        "styles.css: .scene-art__image filter includes brightness(1.1 or higher) and does not include a contrast() term.",
-        "main.js: new PageFlip({...}) width value is >= 460 (grep the PageFlip constructor block).",
-        "styles.css: .book-frame aspect-ratio numerator/denominator matches 2x the new PageFlip width / new PageFlip height.",
-        "styles.css: a new rule targeting .book-page (or a ::before on it) includes mix-blend-mode: multiply and at least two radial-gradient() stops, applied to both left and right pages (i.e. not scoped to book-page__inner--art only).",
-        "npm run build passes.",
-        "Manual smoke via npm run dev: art page shows the image filling nearly the whole page (no large empty band above/below), image is visibly brighter than before, and both left/right pages show a visible aged-paper texture."
-      ],
-      "priority": 8,
-      "passes": true,
-      "notes": "Follow-up to the codex art-source swap. User explicitly flagged: images too small (large dead space), images too dark (prior filter over-darkened), pages don't look old enough. Literal 16:9 physical pages were considered and rejected — would force an absurdly wide two-page spread; cover-fill + a wider-than-before page ratio is the correct tradeoff, documented here so it isn't re-litigated mid-run."
-    },
-    {
-      "id": "US-009",
-      "title": "Cover art swap + title, Next-button fix, reduced crop, book-edge wear",
-      "description": "Four fixes from live user screenshot review after US-008. (1) Cover art: codexArtSrc() in src/main.js currently hardcodes the cover branch to `malay-kucing-cover.jpg` (a version with the title baked into the art, which is what's getting badly cropped). Point it at `public/malay-kucing-codex/malay-kucing-cover-art.jpg` instead (already prepared and in place — this file's content is the user's explicitly chosen cover image, no further asset work needed here, do not regenerate or re-source it). (2) Cover title text: coverScene.title in src/main.js (currently \"Malay Kucing\") must read \"The Legend of Malay Kucing\". (3) Next button (data-step=\"1\", wired via stepSpread(1) -> pageFlip.flipNext() in src/main.js) does not advance the book when clicked, confirmed live by the user — this is a real runtime bug, not a build-time issue, so `npm run build` passing does NOT prove it's fixed. Root-cause it (likely candidates to check first: whether the US-008 PageFlip width/height change altered getPageCount()/getCurrentPageIndex() bounds math feeding updateChrome()'s disabled-state logic; whether the new `.book-page::before` aging layer or any z-index change is interfering with PageFlip's internal size/flip calculations even though it's pointer-events:none) and fix it so clicking Next reliably advances through all 15 story pages in sequence, and Previous reliably goes back. (4) Image crop: source art in public/malay-kucing-codex/ is 1400x788px (16:9, confirmed via `sips -g pixelWidth -g pixelHeight`). The current PageFlip page shape from US-008 is 480x520 (ratio ~0.92, nearly square), so object-fit:cover on a 16:9 image inside a 0.92-ratio box crops roughly half the image off each side — that's what's cutting off the baked-in cover title in the user's screenshot. A literal 16:9 single-page ratio was already rejected in US-008 (it would make the two-page spread ~3.55:1, wider than the book-frame viewport can reasonably hold at max-width 1180px). The correct fix is a middle ground: widen the PageFlip width/height ratio from ~0.92 toward roughly 1.3-1.6 (pick a concrete value in that band, e.g. around width 640 / height 450), update maxWidth/minWidth/maxHeight/minHeight in the PageFlip config proportionally, and update .book-frame's aspect-ratio in src/styles.css to match (2x new width / new height) — same mechanism as US-008's dimension change, just tuned further toward the source image's aspect ratio to cut crop loss substantially, while still keeping the whole page filled edge-to-edge (object-fit:cover, no dead space, do not revert to object-fit:contain). (5) Old book-page edge wear: add a distinct outer-edge treatment (separate from the existing full-page `.book-page::before` foxing/vignette layer added in US-008, which must be left intact) that mimics the worn/yellowed look of a physical book's page edges. Apply it only to the outer (non-spine) edge of each page — the left edge of `.book-page--left` and the right edge of `.book-page--right` (the spine/gutter side already has its own border-right rule at .book-page--left .book-page__inner, leave that alone). Pure CSS (e.g. a `::after` with a `repeating-linear-gradient` or layered `box-shadow` simulating stacked, yellowed page edges), no new image assets.",
-      "acceptanceCriteria": [
-        "main.js: codexArtSrc()'s cover branch returns a path containing `malay-kucing-cover-art` (grep), not the old `malay-kucing-cover` (without -art) filename.",
-        "main.js: coverScene.title is exactly \"The Legend of Malay Kucing\" (grep).",
-        "A playwright smoke script (npm exec --yes -- @playwright/cli, matching the pattern already used in this project per progress.txt) opens the built/dev app, clicks the Next button 3+ times from the cover, and asserts the visible page status/label text changes after each click — result captured in the progress.txt note for this story, not just asserted in prose.",
-        "src/main.js PageFlip config: width/height ratio is between 1.3 and 1.6 (up from US-008's ~0.92), with maxWidth/minWidth/maxHeight/minHeight adjusted proportionally.",
-        "styles.css: .book-frame aspect-ratio matches 2x the new PageFlip width / new PageFlip height.",
-        "styles.css: .scene-art__image still uses object-fit: cover with width/height 100% (no regression back to contain or a fixed aspect-ratio box) — dead-space fix from US-008 must remain intact.",
-        "styles.css: a new edge-wear rule exists on .book-page--left and .book-page--right (or a shared class both use) targeting only the outer/non-spine edge, distinct from the existing .book-page::before foxing rule which must remain unmodified.",
-        "npm run build passes.",
-        "Manual/playwright smoke: cover shows the new group-shot art and \"The Legend of Malay Kucing\" title, Next/Previous reliably navigate all 15 pages, art pages show noticeably less cropping than before, and both page edges show visible wear/aging distinct from the mid-page foxing texture."
-      ],
-      "priority": 9,
-      "passes": true,
-      "notes": "Direct user screenshot feedback after US-008 shipped. The Next-button bug is the most important item here — it's a functional regression, not a polish request, verify it with an actual click-through, not just a green build. The crop-vs-dead-space tension (adapt to image resolution vs fill the whole page) is inherently a trade, not a contradiction to solve perfectly — document whatever ratio is chosen and why in progress.txt so it isn't re-litigated next round."
-    },
-    {
-      "id": "US-010",
-      "title": "Mobile responsiveness pass",
-      "description": "Only one narrow-viewport breakpoint exists today (`@media (max-width: 720px)` in src/styles.css:587), tuned for tablet-ish widths, and PageFlip's usePortrait single-page mode has never been verified at true phone widths (320-430px). Fix mobile end to end: (1) src/styles.css:587 720px block — add a small-phone tier (max-width: 480px or similar), raise .narration-button (currently min-height:38px at styles.css:472-473) to min-height:44px at both the new tier and the existing 720px tier so it clears the iOS/WCAG 44px tap-target floor; confirm .nav-button (styles.css:513-528, currently min-height:46px, shrinks to ~40px effective at 720px per its padding override at styles.css:602-605) also stays >=44px in the new tier. (2) src/styles.css .scene__paragraph clamp() (styles.css:290-324, currently clamp floor ~0.98rem/15.68px) — confirm/adjust so computed font-size never drops below 15px at 320px viewport width. (3) src/styles.css .app-controls__meta / .app-controls__nav (styles.css:465-511, absolute-positioned top/left/bottom/right insets) — check for overlap with book content at <=375px width, tighten insets in the new small-phone tier if they crowd the page. (4) src/main.js computeBookSize() (main.js:961-968) — confirm its width/2 math doesn't produce an off-by-one or squeeze right at PageFlip's internal portrait-mode threshold; PageFlip's own usePortrait:true (already set, main.js:985) decides single-vs-double page, this function only feeds it target dimensions. Do not touch the existing US-008 object-fit:cover art fix, the US-009 click-driven Next/Prev fix (disableFlipByClick:false), or the US-008 .book-page::before aging texture. There is an unrelated, unscoped, stashed WIP at `git stash@{0}` (\"pre-US-009 unscoped mobile-reader WIP\") that builds a full bypass-PageFlip single-column mobile layout — it is out of scope for this story, do not apply or merge it; it predates and conflicts with US-008/US-009 fixes. Only consider a non-PageFlip fallback if AC-3 below cannot be made to pass through CSS/config tuning alone, and if so flag that decision explicitly in progress.txt rather than silently reviving the stash.",
-      "acceptanceCriteria": [
-        "Playwright CLI (npm exec --yes -- @playwright/cli@0.1.15, matching this project's established pattern) resizes to 375x667 and 390x844 and checks document.documentElement.scrollWidth <= document.documentElement.clientWidth on the cover plus all 15 story pages (16 checks per viewport, 32 total) — zero overflow.",
-        "At 375x667, getBoundingClientRect() on .nav-button, .narration-button, and .scene__interaction-button (when present on a page) all report height >= 44 and width >= 44.",
-        "At 375x667, .book-page.offsetWidth is within 5px of .book-frame's width (PageFlip is in single-page portrait mode, not a squeezed two-page spread).",
-        "At 375x667, clicking Next 15 times from the cover advances through all 15 story pages in order (re-run of the US-009 click-flip check at mobile viewport width) — captured via Playwright, not asserted in prose.",
-        "getComputedStyle() on .scene__paragraph reports font-size >= 15px at 320px viewport width.",
-        "Screenshots at 320/375/430/600px (saved during the Playwright run) show no visually broken/overlapping nav or art layout — human/model visual confirmation noted in progress.txt.",
-        "npm run build passes.",
-        "Desktop regression check: a 1600x900 screenshot after these changes shows no visible layout change from before (same book size/position/text layout at desktop width)."
-      ],
-      "priority": 10,
-      "passes": true,
-      "notes": "Scope is CSS breakpoint tuning + PageFlip portrait-mode verification, not a rewrite. The stashed mobile-reader WIP (stash@{0}) is prior art for a heavier fallback approach if this scoped fix proves insufficient — reference it, don't apply it blind, it's stale against US-008/US-009."
+      "notes": "Terminal Ralph story. Use it to decide whether the experience is actually presentation-ready, not just prettier."
     }
   ]
 }

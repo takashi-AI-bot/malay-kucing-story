@@ -9,30 +9,48 @@ const narrationByPage = Object.fromEntries(
     `/audio/page-${String(page).padStart(2, "0")}.m4a`,
   ]),
 );
-const interactionByPage = {
+const sceneEffectByPage = {
   3: {
-    kicker: "Bill Cue",
-    prompt: "Lift the bill and make its terms explicit before the room turns on him.",
-    buttonLabel: "Lift the bill",
-    revealedTitle: "The Bar's Terms",
-    revealedLines: ["Solve, leave unchanged.", "Fail, become what you hide."],
-    revealedNote: "Falco clears the page in one stroke. He does not.",
+    key: "bill",
+    replayLabel: "Replay the bill",
+    helper: "Replays the cursed bill flare.",
+    durationMs: 1800,
+    sound: "bill",
+  },
+  4: {
+    key: "turning",
+    replayLabel: "Replay the turning",
+    helper: "Replays the transformation pulse.",
+    durationMs: 1800,
+    sound: "turning",
   },
   8: {
-    kicker: "Pressure Cue",
-    prompt: "Force Ann G's fog into a plain answer and hold the line there.",
-    buttonLabel: "Force the answer",
-    revealedTitle: "What Breaks The Fog",
-    revealedLines: ["Yes.", "No.", "Anything else is stalling."],
-    revealedNote: "The win is refusing the spiral, not out-talking it.",
+    key: "fog",
+    replayLabel: "Replay the fog break",
+    helper: "Replays the line that cuts through Ann G's fog.",
+    durationMs: 1700,
+    sound: "fog",
+  },
+  11: {
+    key: "threshold",
+    replayLabel: "Replay the condition",
+    helper: "Replays the doorway opening and the stillness behind it.",
+    durationMs: 1900,
+    sound: "threshold",
   },
   13: {
-    kicker: "Choice Cue",
-    prompt: "Take the final answer and lock the story on the version of himself he keeps.",
-    buttonLabel: "Take the answer",
-    revealedTitle: "The Ending He Chooses",
-    revealedLines: ["I stay."],
-    revealedNote: "He keeps the sharper self instead of the safer one.",
+    key: "choice",
+    replayLabel: "Replay the choice",
+    helper: "Replays the final pulse on \"I stay.\"",
+    durationMs: 1700,
+    sound: "choice",
+  },
+  15: {
+    key: "legend",
+    replayLabel: "Replay the ending",
+    helper: "Replays the warm closing resolve.",
+    durationMs: 2200,
+    sound: "legend",
   },
 };
 
@@ -41,10 +59,12 @@ const coverScene = {
   slug: "cover",
   label: "Interactive Storybook",
   title: "The Legend of Malay Kucing",
+  openingLine: "A man failed a riddle. The truth grew claws.",
   summary:
     "A disciplined family man fails a strange bar riddle, becomes something half-cat and half-legend, and learns that staying changed may cost less than turning back.",
   detail:
     "Read the full story page by page. The cover is index 0, the story begins at index 1.",
+  artPosition: "center center",
 };
 
 const storyPages = [
@@ -656,24 +676,28 @@ const pageArtDirection = {
     variant: "portrait",
     layout: "split",
     palette: "bronze",
+    artPosition: "44% center",
     motifs: ["Badminton", "Surf break", "Family first"],
   },
   2: {
     variant: "alley",
     layout: "reverse",
     palette: "tide",
+    artPosition: "46% center",
     motifs: ["Quiet lane", "No sign", "Bronze cat"],
   },
   3: {
     variant: "ledger",
     layout: "stack",
     palette: "parchment",
+    artPosition: "50% 36%",
     motifs: ["No price", "Black ink", "Elegant verdict"],
   },
   4: {
     variant: "reveal",
     layout: "reverse",
     palette: "ember",
+    artPosition: "46% 38%",
     motifs: ["Lights shivered", "Balance deepened", "Truth took shape"],
   },
   5: {
@@ -698,6 +722,7 @@ const pageArtDirection = {
     variant: "duel",
     layout: "reverse",
     palette: "mist",
+    artPosition: "58% center",
     motifs: ["Yes or no", "No fog", "Hold the line"],
   },
   9: {
@@ -710,12 +735,14 @@ const pageArtDirection = {
     variant: "ledger",
     layout: "reverse",
     palette: "ember",
-    motifs: ["Tuesday", "Wednnesday", "Thursday"],
+    artPosition: "50% center",
+    motifs: ["Tuesday", "Wednesday", "Thursday"],
   },
   11: {
     variant: "threshold",
     layout: "center",
     palette: "amber",
+    artPosition: "52% center",
     motifs: ["Back to the bar", "One condition", "Real price"],
   },
   12: {
@@ -740,6 +767,7 @@ const pageArtDirection = {
     variant: "portrait",
     layout: "stack",
     palette: "amber",
+    artPosition: "52% center",
     motifs: ["Precision", "Patience", "Check the bill first"],
   },
 };
@@ -822,7 +850,7 @@ const pageScenes = storyPages.map((page) => ({
   ...page,
   ...pageArtDirection[page.page],
   audioSrc: narrationByPage[page.page] ?? null,
-  interaction: interactionByPage[page.page] ?? null,
+  effect: sceneEffectByPage[page.page] ?? null,
 }));
 const scenes = [coverScene, ...pageScenes];
 const bookSpreads = [
@@ -836,10 +864,14 @@ const state = {
   narrationEnabled: readNarrationPreference(),
   narrationStatus: "off",
   activeAudio: null,
-  revealedScenes: new Set(),
+  activeSceneEffects: new Set(),
+  playedSceneEffects: new Set(),
+  hasUnlockedSound: false,
 };
 
 let pageFlip = null;
+let sceneEffectTimers = new Map();
+let effectAudioContext = null;
 
 // page-flip switches to single-page "portrait" mode internally when the
 // container is narrower than 2 * minWidth (calculateBoundsRect() in
@@ -853,6 +885,7 @@ initBook();
 app.addEventListener("click", handleAppClick);
 window.addEventListener("keydown", handleKeydown);
 void syncNarration();
+queueCurrentSceneEffect();
 
 function runStoryChecks() {
   const pagesAreSequential = storyPages.every((scene, index) => scene.page === index + 1);
@@ -886,21 +919,18 @@ function runStoryChecks() {
   const audioFieldsAreValid = pageScenes.every(
     (scene) => scene.audioSrc === null || typeof scene.audioSrc === "string",
   );
-  const interactiveSceneCount = pageScenes.filter((scene) => scene.interaction).length;
-  const interactiveScenesAreValid = pageScenes.every((scene) => {
-    if (!scene.interaction) {
+  const effectSceneCount = pageScenes.filter((scene) => scene.effect).length;
+  const effectScenesAreValid = pageScenes.every((scene) => {
+    if (!scene.effect) {
       return true;
     }
 
     return (
-      typeof scene.interaction.kicker === "string" &&
-      typeof scene.interaction.prompt === "string" &&
-      typeof scene.interaction.buttonLabel === "string" &&
-      typeof scene.interaction.revealedTitle === "string" &&
-      Array.isArray(scene.interaction.revealedLines) &&
-      scene.interaction.revealedLines.length > 0 &&
-      scene.interaction.revealedLines.every((line) => typeof line === "string" && line.length > 0) &&
-      typeof scene.interaction.revealedNote === "string"
+      typeof scene.effect.key === "string" &&
+      typeof scene.effect.replayLabel === "string" &&
+      typeof scene.effect.helper === "string" &&
+      typeof scene.effect.durationMs === "number" &&
+      scene.effect.durationMs >= 900
     );
   });
   const narrationCoverageIsIntentional = pageScenes.every((scene) => hasSceneAudio(scene));
@@ -910,7 +940,7 @@ function runStoryChecks() {
     !allPagesHaveBlocks ||
     !allPagesHaveArtDirection ||
     !audioFieldsAreValid ||
-    !interactiveScenesAreValid
+    !effectScenesAreValid
   ) {
     throw new Error("Story scene data is incomplete.");
   }
@@ -919,8 +949,8 @@ function runStoryChecks() {
     throw new Error("Visual scene direction is underspecified.");
   }
 
-  if (interactiveSceneCount < 3) {
-    throw new Error("Interaction cues should cover at least three scenes.");
+  if (effectSceneCount < 6) {
+    throw new Error("Scene effects should cover the authored magic beats.");
   }
 
   if (!narrationCoverageIsIntentional) {
@@ -947,6 +977,7 @@ function renderApp() {
             aria-pressed="false"
           ></button>
         </div>
+        <div class="app-controls__progress" data-progress></div>
         <nav class="app-controls__nav" aria-label="Story navigation">
           <button type="button" class="nav-button nav-button--ghost" data-step="-1">Previous</button>
           <button type="button" class="nav-button" data-step="1">Next</button>
@@ -1082,6 +1113,7 @@ function handleFlip(pageIndex) {
   stopActiveAudio();
   state.spreadIndex = spreadIndex;
   updateChrome();
+  queueCurrentSceneEffect();
   void syncNarration();
 }
 
@@ -1111,6 +1143,8 @@ function jumpToSpread(spreadIndex) {
 }
 
 function handleAppClick(event) {
+  state.hasUnlockedSound = true;
+
   const narrationButton = event.target.closest("[data-toggle-narration]");
 
   if (narrationButton) {
@@ -1118,10 +1152,10 @@ function handleAppClick(event) {
     return;
   }
 
-  const interactionButton = event.target.closest("[data-toggle-scene-reveal]");
+  const replayButton = event.target.closest("[data-replay-scene-effect]");
 
-  if (interactionButton) {
-    toggleSceneReveal(Number(interactionButton.dataset.toggleSceneReveal));
+  if (replayButton) {
+    replaySceneEffect(Number(replayButton.dataset.replaySceneEffect));
     return;
   }
 
@@ -1140,6 +1174,8 @@ function handleAppClick(event) {
 }
 
 function handleKeydown(event) {
+  state.hasUnlockedSound = true;
+
   if (event.key === "ArrowLeft") {
     stepSpread(-1);
   }
@@ -1174,6 +1210,27 @@ function updateChrome() {
     nextButton.disabled = isLast;
     nextButton.textContent = isLast ? "At Ending" : "Next";
   }
+
+  const progress = app.querySelector("[data-progress]");
+  if (progress) {
+    const totalPages = storyPages.length;
+    const currentPage = Math.min(Math.max(state.spreadIndex, 0), totalPages);
+    const progressLabel =
+      currentPage === 0 ? "Open the cover" : `Page ${currentPage} of ${totalPages}`;
+
+    progress.innerHTML = `
+      <p class="app-controls__progress-label">${progressLabel}</p>
+      <div class="app-controls__progress-track" aria-hidden="true">
+        ${storyPages
+          .map((scene) => {
+            const status =
+              scene.page < currentPage ? "is-complete" : scene.page === currentPage ? "is-current" : "";
+            return `<span class="app-controls__progress-dot ${status}"></span>`;
+          })
+          .join("")}
+      </div>
+    `;
+  }
 }
 
 function renderLeftPageContent(spread) {
@@ -1198,21 +1255,30 @@ function renderRightPageContent(spread) {
   if (spread.isCover) {
     return `
       <div class="book-page__inner book-page__inner--text book-page__inner--cover-title">
-        <h1 class="scene__title scene__title--cover-only">${escapeHtml(scene.title)}</h1>
+        <div class="book-page__scroll">
+          <header class="scene__header scene__header--cover">
+            <p class="scene__label">${escapeHtml(scene.label)}</p>
+            <h1 class="scene__title scene__title--cover-only">${escapeHtml(scene.title)}</h1>
+            <p class="scene__lede scene__lede--cover">${escapeHtml(scene.openingLine)}</p>
+            <p class="scene__detail scene__detail--cover">${escapeHtml(scene.summary)}</p>
+          </header>
+        </div>
       </div>
     `;
   }
 
   return `
     <div class="book-page__inner book-page__inner--text" ${renderSceneStyle(scene)}>
-      <header class="scene__header">
-        <p class="scene__label">Story Page ${scene.page}</p>
-        <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
-      </header>
-      <div class="scene__body">
-        ${scene.blocks.map(renderBlock).join("")}
+      <div class="book-page__scroll">
+        <header class="scene__header">
+          <p class="scene__label">Story Page ${scene.page}</p>
+          <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
+        </header>
+        <div class="scene__body">
+          ${scene.blocks.map(renderBlock).join("")}
+        </div>
+        ${renderSceneInteraction(scene)}
       </div>
-      ${renderSceneInteraction(scene)}
     </div>
   `;
 }
@@ -1228,19 +1294,93 @@ function renderArtSlot(scene) {
   const motifs = Array.isArray(scene.motifs)
     ? `<ul class="scene__motifs">${scene.motifs.map((motif) => `<li>${escapeHtml(motif)}</li>`).join("")}</ul>`
     : "";
+  const isCover = scene.kind === "cover";
+  const isActive = scene.kind === "page" && state.activeSceneEffects.has(scene.page);
+  const artClassName = [
+    "scene-art",
+    isCover ? "scene-art--cover" : "",
+    scene.effect ? "scene-art--effectful" : "",
+    isActive ? "scene-art--effect-active" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const artScene = scene.kind === "cover" ? "cover" : String(scene.page);
+  const loading = isCover ? "eager" : "lazy";
+  const fetchPriority = isCover ? 'fetchpriority="high"' : "";
+  const artPosition = escapeHtml(scene.artPosition ?? "center center");
 
   return `
-    <div class="scene-art">
+    <div class="${artClassName}" data-art-scene="${artScene}" style="--art-position: ${artPosition};">
       <img
         class="scene-art__image"
         src="${codexArtSrc(scene)}"
         alt=""
-        loading="lazy"
+        loading="${loading}"
         decoding="async"
+        ${fetchPriority}
       />
+      ${renderSceneEffect(scene)}
       <div class="scene-art__fallback">
         ${motifs}
       </div>
+    </div>
+  `;
+}
+
+function renderSceneEffect(scene) {
+  if (!scene.effect) {
+    return "";
+  }
+
+  if (scene.effect.key === "bill") {
+    return `
+      <div class="scene-art__effect scene-art__effect--bill" aria-hidden="true">
+        <span class="scene-art__bill-sheet"></span>
+        <span class="scene-art__bill-equation"></span>
+        <span class="scene-art__bill-verdict"></span>
+        <span class="scene-art__bill-sparks">
+          <span></span><span></span><span></span><span></span><span></span>
+        </span>
+      </div>
+    `;
+  }
+
+  if (scene.effect.key === "turning") {
+    return `
+      <div class="scene-art__effect scene-art__effect--turning" aria-hidden="true">
+        <span class="scene-art__turning-aura"></span>
+        <span class="scene-art__turning-eye"></span>
+        <span class="scene-art__turning-claw scene-art__turning-claw--a"></span>
+        <span class="scene-art__turning-claw scene-art__turning-claw--b"></span>
+        <span class="scene-art__turning-claw scene-art__turning-claw--c"></span>
+      </div>
+    `;
+  }
+
+  if (scene.effect.key === "legend") {
+    return `
+      <div class="scene-art__effect scene-art__effect--legend" aria-hidden="true">
+        <span class="scene-art__legend-moon"></span>
+        <span class="scene-art__legend-trail scene-art__legend-trail--a"></span>
+        <span class="scene-art__legend-trail scene-art__legend-trail--b"></span>
+        <span class="scene-art__legend-stars">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </span>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="scene-art__effect scene-art__effect--${escapeHtml(scene.effect.key)}" aria-hidden="true">
+      <span class="scene-art__effect-beam"></span>
+      <span class="scene-art__effect-ring"></span>
+      <span class="scene-art__effect-door"></span>
+      <span class="scene-art__effect-glow"></span>
+      <span class="scene-art__effect-fog scene-art__effect-fog--a"></span>
+      <span class="scene-art__effect-fog scene-art__effect-fog--b"></span>
+      <span class="scene-art__effect-embers">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </span>
     </div>
   `;
 }
@@ -1258,40 +1398,23 @@ function attachArtFallbackHandling() {
 }
 
 function renderSceneInteraction(scene) {
-  if (!scene.interaction) {
+  if (!scene.effect) {
     return "";
   }
 
-  const isRevealed = state.revealedScenes.has(scene.page);
-  const panelId = `scene-reveal-${scene.page}`;
-
   return `
-    <section
-      class="scene__interaction ${isRevealed ? "scene__interaction--revealed" : ""}"
-      data-interaction-page="${scene.page}"
-    >
+    <section class="scene__interaction scene__interaction--effect-only">
       <div class="scene__interaction-copy">
-        <p class="scene__interaction-kicker">${escapeHtml(scene.interaction.kicker)}</p>
-        <p class="scene__interaction-prompt">${escapeHtml(scene.interaction.prompt)}</p>
+        <p class="scene__interaction-kicker">Scene Beat</p>
+        <p class="scene__interaction-prompt">${escapeHtml(scene.effect.helper)}</p>
       </div>
       <button
         type="button"
         class="scene__interaction-button"
-        data-toggle-scene-reveal="${scene.page}"
-        aria-controls="${panelId}"
-        aria-expanded="${String(isRevealed)}"
+        data-replay-scene-effect="${scene.page}"
       >
-        ${escapeHtml(isRevealed ? "Hide cue" : scene.interaction.buttonLabel)}
+        ${escapeHtml(scene.effect.replayLabel)}
       </button>
-      <div class="scene__interaction-panel" id="${panelId}" ${isRevealed ? "" : "hidden"}>
-        <p class="scene__interaction-title">${escapeHtml(scene.interaction.revealedTitle)}</p>
-        <div class="scene__interaction-lines">
-          ${scene.interaction.revealedLines
-            .map((line) => `<p>${escapeHtml(line)}</p>`)
-            .join("")}
-        </div>
-        <p class="scene__interaction-note">${escapeHtml(scene.interaction.revealedNote)}</p>
-      </div>
     </section>
   `;
 }
@@ -1341,38 +1464,62 @@ function toggleNarration() {
   void syncNarration();
 }
 
-function toggleSceneReveal(page) {
-  if (state.revealedScenes.has(page)) {
-    state.revealedScenes.delete(page);
-  } else {
-    state.revealedScenes.add(page);
-  }
+function updateSceneEffectState(page, isActive) {
+  const art = document.querySelector(`[data-art-scene="${page}"]`);
 
-  updateInteractionPanel(page);
-}
-
-function updateInteractionPanel(page) {
-  const section = document.querySelector(`[data-interaction-page="${page}"]`);
-
-  if (!section) {
+  if (!art) {
     return;
   }
 
-  const isRevealed = state.revealedScenes.has(page);
-  const interaction = interactionByPage[page];
-  const button = section.querySelector("[data-toggle-scene-reveal]");
-  const panel = section.querySelector(".scene__interaction-panel");
+  art.classList.toggle("scene-art--effect-active", isActive);
+}
 
-  section.classList.toggle("scene__interaction--revealed", isRevealed);
+function queueCurrentSceneEffect() {
+  const scene = bookSpreads[state.spreadIndex]?.scene;
 
-  if (button) {
-    button.textContent = isRevealed ? "Hide cue" : interaction.buttonLabel;
-    button.setAttribute("aria-expanded", String(isRevealed));
+  if (!scene || scene.kind !== "page" || !scene.effect) {
+    return;
   }
 
-  if (panel) {
-    panel.toggleAttribute("hidden", !isRevealed);
+  window.setTimeout(() => {
+    if (bookSpreads[state.spreadIndex]?.scene === scene) {
+      playSceneEffect(scene.page);
+    }
+  }, 240);
+}
+
+function replaySceneEffect(page) {
+  playSceneEffect(page, { force: true });
+}
+
+function playSceneEffect(page, options = {}) {
+  const scene = pageScenes.find((candidate) => candidate.page === page);
+
+  if (!scene?.effect) {
+    return;
   }
+
+  if (!options.force && state.playedSceneEffects.has(page)) {
+    return;
+  }
+
+  const existingTimer = sceneEffectTimers.get(page);
+  if (existingTimer) {
+    window.clearTimeout(existingTimer);
+  }
+
+  state.playedSceneEffects.add(page);
+  state.activeSceneEffects.add(page);
+  updateSceneEffectState(page, true);
+  playSceneSound(scene.effect.sound);
+
+  const timer = window.setTimeout(() => {
+    state.activeSceneEffects.delete(page);
+    updateSceneEffectState(page, false);
+    sceneEffectTimers.delete(page);
+  }, scene.effect.durationMs);
+
+  sceneEffectTimers.set(page, timer);
 }
 
 async function syncNarration() {
@@ -1445,6 +1592,71 @@ function stopActiveAudio() {
   state.activeAudio.pause();
   state.activeAudio.currentTime = 0;
   state.activeAudio = null;
+}
+
+function playSceneSound(soundKey) {
+  if (!state.hasUnlockedSound || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return;
+  }
+
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) {
+    return;
+  }
+
+  if (!effectAudioContext) {
+    effectAudioContext = new AudioContextClass();
+  }
+
+  if (effectAudioContext.state === "suspended") {
+    void effectAudioContext.resume().catch(() => {});
+  }
+
+  const now = effectAudioContext.currentTime + 0.01;
+  const master = effectAudioContext.createGain();
+  master.gain.setValueAtTime(0.0001, now);
+  master.connect(effectAudioContext.destination);
+
+  const patterns = {
+    bill: [
+      { at: 0, type: "triangle", freq: 440, dur: 0.16, gain: 0.06 },
+      { at: 0.08, type: "sine", freq: 660, dur: 0.28, gain: 0.04 },
+    ],
+    turning: [
+      { at: 0, type: "sawtooth", freq: 160, dur: 0.45, gain: 0.04 },
+      { at: 0.1, type: "triangle", freq: 320, dur: 0.36, gain: 0.05 },
+    ],
+    fog: [
+      { at: 0, type: "sine", freq: 220, dur: 0.25, gain: 0.035 },
+      { at: 0.12, type: "square", freq: 520, dur: 0.1, gain: 0.02 },
+    ],
+    threshold: [
+      { at: 0, type: "triangle", freq: 180, dur: 0.5, gain: 0.045 },
+      { at: 0.18, type: "sine", freq: 270, dur: 0.3, gain: 0.025 },
+    ],
+    choice: [
+      { at: 0, type: "triangle", freq: 392, dur: 0.18, gain: 0.05 },
+      { at: 0.12, type: "triangle", freq: 523.25, dur: 0.32, gain: 0.04 },
+    ],
+    legend: [
+      { at: 0, type: "sine", freq: 261.63, dur: 0.3, gain: 0.035 },
+      { at: 0.14, type: "triangle", freq: 392, dur: 0.45, gain: 0.045 },
+    ],
+  };
+
+  for (const tone of patterns[soundKey] ?? []) {
+    const oscillator = effectAudioContext.createOscillator();
+    const gainNode = effectAudioContext.createGain();
+    oscillator.type = tone.type;
+    oscillator.frequency.setValueAtTime(tone.freq, now + tone.at);
+    gainNode.gain.setValueAtTime(0.0001, now + tone.at);
+    gainNode.gain.linearRampToValueAtTime(tone.gain, now + tone.at + 0.03);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, now + tone.at + tone.dur);
+    oscillator.connect(gainNode);
+    gainNode.connect(master);
+    oscillator.start(now + tone.at);
+    oscillator.stop(now + tone.at + tone.dur + 0.03);
+  }
 }
 
 function updateNarrationStatus(status) {

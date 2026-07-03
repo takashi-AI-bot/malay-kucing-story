@@ -132,8 +132,7 @@ button:focus-visible {
 .book-page__inner {
   position: relative;
   height: 100%;
-  overflow-y: auto;
-  padding: 26px 28px;
+  overflow: hidden;
 }
 
 .book-page__inner::after {
@@ -157,6 +156,14 @@ button:focus-visible {
   border-right: 1px solid var(--line);
 }
 
+.book-page__scroll {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  overflow-y: auto;
+  padding: 26px 28px;
+}
+
 .book-page__tab {
   position: absolute;
   top: 16px;
@@ -172,7 +179,7 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 10px;
+  padding: 0;
   background:
     radial-gradient(circle at 50% 50%, transparent 55%, rgba(28, 23, 16, 0.1) 100%),
     radial-gradient(circle at 12% 16%, rgba(28, 23, 16, 0.05), transparent 18%),
@@ -215,12 +222,14 @@ button:focus-visible {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: var(--art-position, center center);
   background:
     radial-gradient(circle at 14% 20%, rgba(120, 88, 40, 0.3) 0 9px, transparent 13px),
     radial-gradient(circle at 86% 80%, rgba(120, 88, 40, 0.26) 0 10px, transparent 14px),
     radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0, 0, 0, 0.45) 100%),
     linear-gradient(180deg, #2a2015 0%, #1b150e 55%, #100c07 100%);
-  filter: brightness(1.15) saturate(1.05) sepia(0.06);
+  filter: brightness(1.04) saturate(1.05) sepia(0.04);
+  transform: none;
 }
 
 .scene-art--fallback .scene-art__image {
@@ -243,6 +252,21 @@ button:focus-visible {
   color: var(--scene-accent-bright);
 }
 
+.scene-art--cover .scene-art__image {
+  filter: brightness(1) saturate(1.06);
+}
+
+.scene-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 30%, rgba(12, 9, 6, 0.18) 100%),
+    linear-gradient(180deg, rgba(10, 8, 6, 0.38) 0%, transparent 26%, transparent 70%, rgba(10, 8, 6, 0.44) 100%);
+}
+
 .scene__header {
   padding-top: 6px;
 }
@@ -253,6 +277,7 @@ button:focus-visible {
   justify-content: center;
   min-height: 100%;
   max-width: 60ch;
+  margin: 0 auto;
 }
 
 .scene__label {
@@ -285,8 +310,26 @@ button:focus-visible {
   text-align: center;
 }
 
+.book-page__inner--cover-title .book-page__scroll {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .scene__title--cover-only {
-  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+}
+
+.scene__lede--cover {
+  max-width: 24ch;
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.scene__detail--cover {
+  max-width: 40ch;
+  font-size: 1rem;
 }
 
 .scene__lede,
@@ -374,20 +417,13 @@ button:focus-visible {
   gap: 12px;
 }
 
-.scene__interaction--revealed {
-  border-color: var(--scene-accent-soft);
-}
-
 .scene__interaction-copy {
   display: grid;
   gap: 6px;
 }
 
 .scene__interaction-kicker,
-.scene__interaction-prompt,
-.scene__interaction-title,
-.scene__interaction-note,
-.scene__interaction-lines p {
+.scene__interaction-prompt {
   margin: 0;
 }
 
@@ -399,8 +435,7 @@ button:focus-visible {
   text-transform: uppercase;
 }
 
-.scene__interaction-prompt,
-.scene__interaction-note {
+.scene__interaction-prompt {
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.6;
@@ -425,29 +460,6 @@ button:focus-visible {
   transform: translateY(-2px);
   border-color: var(--scene-accent);
   background: rgba(28, 23, 16, 0.04);
-}
-
-.scene__interaction-panel:not([hidden]) {
-  display: grid;
-  gap: 10px;
-}
-
-.scene__interaction-title {
-  color: var(--ink);
-  font-size: 0.96rem;
-  letter-spacing: 0.02em;
-}
-
-.scene__interaction-lines {
-  display: grid;
-  gap: 8px;
-}
-
-.scene__interaction-lines p {
-  padding: 8px 10px;
-  border-radius: 12px;
-  background: var(--scene-accent-soft);
-  color: var(--ink);
 }
 
 .scene__quote {
@@ -519,6 +531,58 @@ button:focus-visible {
   flex-wrap: wrap;
   justify-content: flex-end;
   pointer-events: auto;
+}
+
+.app-controls__progress {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: grid;
+  gap: 8px;
+  min-width: 220px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(20, 16, 10, 0.32);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.app-controls__progress-label {
+  margin: 0;
+  color: rgba(255, 251, 241, 0.84);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.app-controls__progress-track {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.app-controls__progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 251, 241, 0.18);
+  box-shadow: 0 0 0 1px rgba(255, 251, 241, 0.06) inset;
+}
+
+.app-controls__progress-dot.is-complete {
+  background: rgba(194, 130, 58, 0.54);
+}
+
+.app-controls__progress-dot.is-current {
+  background: #f6dfb6;
+  box-shadow:
+    0 0 0 1px rgba(255, 251, 241, 0.28) inset,
+    0 0 14px rgba(245, 221, 176, 0.65);
 }
 
 .nav-button {
@@ -595,8 +659,510 @@ button:focus-visible {
     linear-gradient(180deg, rgba(28, 23, 16, 0.03), transparent 50%);
 }
 
+.scene-art__effect {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.scene-art__effect > span {
+  position: absolute;
+  opacity: 0;
+}
+
+.scene-art__bill-sheet,
+.scene-art__bill-equation,
+.scene-art__bill-verdict,
+.scene-art__bill-sparks,
+.scene-art__turning-aura,
+.scene-art__turning-eye,
+.scene-art__turning-claw,
+.scene-art__legend-moon,
+.scene-art__legend-trail,
+.scene-art__legend-stars {
+  display: block;
+}
+
+.scene-art__bill-sheet {
+  top: 18%;
+  left: 21%;
+  width: 58%;
+  height: 52%;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 249, 238, 0.94), rgba(224, 205, 170, 0.9)),
+    linear-gradient(90deg, transparent 10%, rgba(53, 39, 19, 0.05) 50%, transparent 90%);
+  box-shadow:
+    0 26px 40px rgba(15, 10, 7, 0.34),
+    inset 0 0 0 1px rgba(64, 44, 19, 0.18);
+  transform: rotate(-9deg) scale(0.82);
+}
+
+.scene-art__bill-equation {
+  top: 31%;
+  left: 29%;
+  width: 42%;
+  height: 20%;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(38, 28, 15, 0) 0 7px,
+      rgba(38, 28, 15, 0.78) 7px 9px,
+      rgba(38, 28, 15, 0) 9px 18px
+    ),
+    linear-gradient(90deg, transparent, rgba(38, 28, 15, 0.2), transparent);
+  transform: rotate(-9deg) scaleX(0.6);
+  transform-origin: center left;
+}
+
+.scene-art__bill-verdict {
+  top: 24%;
+  left: 27%;
+  width: 48%;
+  height: 48%;
+  border-radius: 999px;
+  background: linear-gradient(125deg, transparent 42%, rgba(17, 12, 8, 0.9) 48%, rgba(17, 12, 8, 0.96) 52%, transparent 58%);
+  filter: blur(0.5px);
+  transform: scale(0.6) rotate(-10deg);
+}
+
+.scene-art__bill-sparks,
+.scene-art__legend-stars {
+  inset: 0;
+}
+
+.scene-art__bill-sparks span,
+.scene-art__legend-stars span {
+  position: absolute;
+  opacity: 0;
+}
+
+.scene-art__bill-sparks span {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 215, 138, 0.95);
+  box-shadow: 0 0 18px rgba(255, 215, 138, 0.7);
+}
+
+.scene-art__bill-sparks span:nth-child(1) { top: 23%; left: 22%; }
+.scene-art__bill-sparks span:nth-child(2) { top: 26%; right: 24%; }
+.scene-art__bill-sparks span:nth-child(3) { bottom: 28%; left: 26%; }
+.scene-art__bill-sparks span:nth-child(4) { bottom: 22%; right: 22%; }
+.scene-art__bill-sparks span:nth-child(5) { top: 48%; left: 50%; }
+
+.scene-art__turning-aura {
+  inset: 8%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(247, 203, 132, 0.52), rgba(208, 122, 81, 0.18) 34%, transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(255, 244, 214, 0.28), transparent 46%);
+  filter: blur(10px);
+  transform: scale(0.72);
+}
+
+.scene-art__turning-eye {
+  top: 36%;
+  left: 38%;
+  width: 24%;
+  height: 20%;
+  border-radius: 50% 50% 48% 48%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 233, 173, 0.96) 0 18%, rgba(88, 48, 18, 0.94) 18% 30%, rgba(11, 8, 5, 0.96) 30% 100%);
+  box-shadow:
+    0 0 24px rgba(255, 209, 112, 0.42),
+    inset 0 0 10px rgba(255, 249, 231, 0.22);
+  transform: scale(0.38);
+}
+
+.scene-art__turning-claw {
+  top: 18%;
+  width: 12px;
+  height: 64%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 244, 214, 0.98), rgba(212, 118, 72, 0.78) 55%, rgba(34, 18, 10, 0));
+  box-shadow: 0 0 16px rgba(255, 214, 137, 0.35);
+  transform: rotate(20deg) translateY(-16%) scaleY(0.4);
+}
+
+.scene-art__turning-claw--a { left: 38%; }
+.scene-art__turning-claw--b { left: 50%; }
+.scene-art__turning-claw--c { left: 62%; }
+
+.scene-art__legend-moon {
+  top: 12%;
+  right: 12%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 34%, rgba(255, 249, 231, 0.95), rgba(240, 212, 148, 0.88) 56%, rgba(171, 120, 58, 0.08) 100%);
+  box-shadow:
+    0 0 30px rgba(247, 215, 149, 0.44),
+    0 0 80px rgba(247, 215, 149, 0.18);
+  transform: scale(0.72);
+}
+
+.scene-art__legend-trail {
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(247, 215, 149, 0.88), rgba(255, 249, 231, 0.2), transparent);
+  filter: blur(1px);
+}
+
+.scene-art__legend-trail--a {
+  right: 22%;
+  bottom: 26%;
+  width: 46%;
+  transform: rotate(-13deg) scaleX(0.4);
+}
+
+.scene-art__legend-trail--b {
+  left: 18%;
+  bottom: 18%;
+  width: 34%;
+  transform: rotate(8deg) scaleX(0.3);
+}
+
+.scene-art__legend-stars span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 247, 227, 0.96);
+  box-shadow: 0 0 12px rgba(255, 247, 227, 0.75);
+}
+
+.scene-art__legend-stars span:nth-child(1) { top: 18%; left: 18%; }
+.scene-art__legend-stars span:nth-child(2) { top: 24%; left: 42%; }
+.scene-art__legend-stars span:nth-child(3) { top: 16%; left: 64%; }
+.scene-art__legend-stars span:nth-child(4) { top: 40%; right: 18%; }
+.scene-art__legend-stars span:nth-child(5) { bottom: 34%; left: 26%; }
+.scene-art__legend-stars span:nth-child(6) { bottom: 20%; right: 28%; }
+
+.scene-art--effect-active .scene-art__effect--bill .scene-art__bill-sheet {
+  animation: bill-sheet 1500ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--bill .scene-art__bill-equation {
+  animation: bill-equation 1350ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--bill .scene-art__bill-verdict {
+  animation: bill-verdict 1250ms var(--ease-in-out);
+}
+
+.scene-art--effect-active .scene-art__effect--bill .scene-art__bill-sparks span {
+  animation: bill-spark 1000ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--turning .scene-art__turning-aura {
+  animation: turning-aura 1500ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--turning .scene-art__turning-eye {
+  animation: turning-eye 1250ms var(--ease-in-out);
+}
+
+.scene-art--effect-active .scene-art__effect--turning .scene-art__turning-claw {
+  animation: turning-claw 1100ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--legend .scene-art__legend-moon {
+  animation: legend-moon 1700ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--legend .scene-art__legend-trail--a {
+  animation: legend-trail-long 1600ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--legend .scene-art__legend-trail--b {
+  animation: legend-trail-short 1400ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--legend .scene-art__legend-stars span {
+  animation: legend-star 1100ms var(--ease-out);
+}
+
+.scene-art__effect-glow {
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 58%, rgba(255, 214, 137, 0.55) 0%, rgba(255, 214, 137, 0.16) 20%, transparent 48%),
+    radial-gradient(circle at 50% 42%, rgba(255, 243, 214, 0.26) 0%, transparent 30%);
+}
+
+.scene-art__effect-beam {
+  top: 46%;
+  left: -8%;
+  width: 116%;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 223, 156, 0.95), transparent);
+  box-shadow: 0 0 22px rgba(255, 201, 92, 0.72);
+  transform: scaleX(0.12);
+  transform-origin: center;
+}
+
+.scene-art__effect-ring {
+  inset: 16%;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 220, 150, 0.9);
+  box-shadow:
+    0 0 24px rgba(255, 214, 137, 0.38),
+    inset 0 0 32px rgba(255, 214, 137, 0.24);
+  transform: scale(0.68);
+}
+
+.scene-art__effect-door {
+  top: 14%;
+  bottom: 10%;
+  left: 46%;
+  width: 16%;
+  background: linear-gradient(180deg, rgba(255, 235, 187, 0), rgba(255, 213, 118, 0.78) 30%, rgba(255, 233, 182, 0.18));
+  filter: blur(8px);
+  transform: scaleY(0.6);
+  transform-origin: center;
+}
+
+.scene-art__effect-fog {
+  top: -12%;
+  bottom: -12%;
+  width: 58%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(225, 229, 234, 0.28), transparent 44%),
+    radial-gradient(circle at 36% 60%, rgba(195, 202, 212, 0.24), transparent 36%),
+    radial-gradient(circle at 72% 34%, rgba(230, 236, 242, 0.24), transparent 30%);
+  filter: blur(18px);
+}
+
+.scene-art__effect-fog--a {
+  left: -8%;
+}
+
+.scene-art__effect-fog--b {
+  right: -8%;
+}
+
+.scene-art__effect-embers {
+  inset: 0;
+}
+
+.scene-art__effect-embers span {
+  position: absolute;
+  bottom: 10%;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 205, 115, 0.92);
+  box-shadow: 0 0 16px rgba(255, 205, 115, 0.62);
+}
+
+.scene-art__effect-embers span:nth-child(1) {
+  left: 22%;
+}
+
+.scene-art__effect-embers span:nth-child(2) {
+  left: 34%;
+  bottom: 16%;
+}
+
+.scene-art__effect-embers span:nth-child(3) {
+  left: 48%;
+}
+
+.scene-art__effect-embers span:nth-child(4) {
+  left: 62%;
+  bottom: 18%;
+}
+
+.scene-art__effect-embers span:nth-child(5) {
+  left: 74%;
+}
+
+.scene-art__effect-embers span:nth-child(6) {
+  left: 84%;
+  bottom: 14%;
+}
+
+.scene-art--effect-active .scene-art__effect--bill .scene-art__effect-glow,
+.scene-art--effect-active .scene-art__effect--turning .scene-art__effect-glow,
+.scene-art--effect-active .scene-art__effect--threshold .scene-art__effect-glow,
+.scene-art--effect-active .scene-art__effect--choice .scene-art__effect-glow,
+.scene-art--effect-active .scene-art__effect--legend .scene-art__effect-glow {
+  animation: scene-glow 1400ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--bill .scene-art__effect-beam,
+.scene-art--effect-active .scene-art__effect--fog .scene-art__effect-beam {
+  animation: scene-beam 1200ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--turning .scene-art__effect-ring,
+.scene-art--effect-active .scene-art__effect--choice .scene-art__effect-ring {
+  animation: scene-ring 1200ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--threshold .scene-art__effect-door,
+.scene-art--effect-active .scene-art__effect--choice .scene-art__effect-door {
+  animation: scene-door 1500ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--fog .scene-art__effect-fog--a {
+  animation: scene-fog-left 1300ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--fog .scene-art__effect-fog--b {
+  animation: scene-fog-right 1300ms var(--ease-out);
+}
+
+.scene-art--effect-active .scene-art__effect--legend .scene-art__effect-embers span {
+  animation: scene-ember 1800ms var(--ease-out);
+}
+
+.scene-art__effect--bill .scene-art__effect-beam,
+.scene-art__effect--fog .scene-art__effect-beam,
+.scene-art__effect--legend .scene-art__effect-beam {
+  display: block;
+}
+
+.scene-art__effect--bill .scene-art__effect-glow,
+.scene-art__effect--turning .scene-art__effect-glow,
+.scene-art__effect--threshold .scene-art__effect-glow,
+.scene-art__effect--choice .scene-art__effect-glow,
+.scene-art__effect--legend .scene-art__effect-glow {
+  display: block;
+}
+
+.scene-art__effect--turning .scene-art__effect-ring,
+.scene-art__effect--choice .scene-art__effect-ring {
+  display: block;
+}
+
+.scene-art__effect--threshold .scene-art__effect-door,
+.scene-art__effect--choice .scene-art__effect-door {
+  display: block;
+}
+
+.scene-art__effect--fog .scene-art__effect-fog {
+  display: block;
+}
+
+.scene-art__effect--legend .scene-art__effect-embers {
+  display: block;
+}
+
+@keyframes scene-glow {
+  0% { opacity: 0; transform: scale(0.94); }
+  20% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+@keyframes scene-beam {
+  0% { opacity: 0; transform: scaleX(0.12); }
+  25% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.08); }
+}
+
+@keyframes scene-ring {
+  0% { opacity: 0; transform: scale(0.68); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+
+@keyframes scene-door {
+  0% { opacity: 0; transform: scaleY(0.6); }
+  18% { opacity: 0.92; }
+  100% { opacity: 0; transform: scaleY(1.12); }
+}
+
+@keyframes scene-fog-left {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateX(-18%); }
+}
+
+@keyframes scene-fog-right {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: 0.95; }
+  100% { opacity: 0; transform: translateX(18%); }
+}
+
+@keyframes scene-ember {
+  0% { opacity: 0; transform: translateY(0) scale(0.8); }
+  18% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-180px) scale(1.2); }
+}
+
+@keyframes bill-sheet {
+  0% { opacity: 0; transform: rotate(-13deg) translateY(18%) scale(0.72); }
+  24% { opacity: 0.96; transform: rotate(-8deg) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(-5deg) translateY(-6%) scale(1.03); }
+}
+
+@keyframes bill-equation {
+  0% { opacity: 0; transform: rotate(-9deg) scaleX(0.2); }
+  36% { opacity: 0.95; transform: rotate(-9deg) scaleX(1); }
+  100% { opacity: 0; transform: rotate(-9deg) scaleX(1.08); }
+}
+
+@keyframes bill-verdict {
+  0% { opacity: 0; transform: scale(0.2) rotate(-18deg); }
+  24% { opacity: 0.98; transform: scale(1) rotate(-10deg); }
+  100% { opacity: 0; transform: scale(1.08) rotate(-8deg); }
+}
+
+@keyframes bill-spark {
+  0% { opacity: 0; transform: scale(0.3); }
+  28% { opacity: 0.95; transform: scale(1.2); }
+  100% { opacity: 0; transform: scale(0.7); }
+}
+
+@keyframes turning-aura {
+  0% { opacity: 0; transform: scale(0.5); }
+  24% { opacity: 0.92; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+@keyframes turning-eye {
+  0% { opacity: 0; transform: scale(0.18); }
+  30% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes turning-claw {
+  0% { opacity: 0; transform: rotate(20deg) translateY(-20%) scaleY(0.18); }
+  22% { opacity: 0.94; transform: rotate(20deg) translateY(0) scaleY(1); }
+  100% { opacity: 0; transform: rotate(20deg) translateY(10%) scaleY(1.08); }
+}
+
+@keyframes legend-moon {
+  0% { opacity: 0; transform: scale(0.5); }
+  18% { opacity: 0.88; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes legend-trail-long {
+  0% { opacity: 0; transform: rotate(-13deg) scaleX(0.1); }
+  26% { opacity: 0.95; transform: rotate(-13deg) scaleX(1); }
+  100% { opacity: 0; transform: rotate(-13deg) scaleX(1.08); }
+}
+
+@keyframes legend-trail-short {
+  0% { opacity: 0; transform: rotate(8deg) scaleX(0.08); }
+  30% { opacity: 0.9; transform: rotate(8deg) scaleX(1); }
+  100% { opacity: 0; transform: rotate(8deg) scaleX(1.05); }
+}
+
+@keyframes legend-star {
+  0% { opacity: 0; transform: scale(0.2); }
+  25% { opacity: 0.96; transform: scale(1.3); }
+  100% { opacity: 0; transform: scale(0.7); }
+}
+
 @media (max-width: 720px) {
-  .book-page__inner {
+  .book-page__scroll {
     padding: 20px;
   }
 
@@ -608,6 +1174,12 @@ button:focus-visible {
   .app-controls__nav {
     bottom: 10px;
     right: 10px;
+  }
+
+  .app-controls__progress {
+    bottom: 10px;
+    min-width: 180px;
+    padding: 9px 12px;
   }
 
   .nav-button {
@@ -634,7 +1206,7 @@ button:focus-visible {
 }
 
 @media (max-width: 480px) {
-  .book-page__inner {
+  .book-page__scroll {
     padding: 16px 14px 64px;
   }
 
@@ -647,6 +1219,14 @@ button:focus-visible {
     bottom: 8px;
     right: 8px;
     gap: 8px;
+  }
+
+  .app-controls__progress {
+    left: 8px;
+    right: 8px;
+    bottom: 58px;
+    min-width: 0;
+    transform: none;
   }
 
   .narration-button {
@@ -668,6 +1248,14 @@ button:focus-visible {
   .narration-button,
   .nav-button {
     transition: opacity 150ms linear;
+  }
+
+  .scene-art__effect > span,
+  .scene-art__effect span span,
+  .scene-art--effect-active .scene-art__effect > span,
+  .scene-art--effect-active .scene-art__effect span span {
+    animation: none;
+    opacity: 0;
   }
 
   .scene__interaction-button:hover,
