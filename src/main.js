@@ -1065,9 +1065,7 @@ function buildBook() {
   pageFlip.loadFromHTML(buildPageElements());
   attachArtFallbackHandling();
 
-  if (state.spreadIndex > 0) {
-    pageFlip.turnToPage(targetPhysicalPage(state.spreadIndex));
-  }
+  pageFlip.turnToPage(targetPhysicalPage(state.spreadIndex));
 
   updateChrome();
 }
@@ -1131,6 +1129,14 @@ function stepSpread(delta) {
   // full spread in both layouts.
   const target = Math.min(Math.max(state.spreadIndex + delta, 0), bookSpreads.length - 1);
   pageFlip.flip(targetPhysicalPage(target));
+}
+
+function advanceSpreadIfPossible() {
+  if (state.spreadIndex >= bookSpreads.length - 1) {
+    return;
+  }
+
+  stepSpread(1);
 }
 
 function jumpToSpread(spreadIndex) {
@@ -1255,21 +1261,19 @@ function renderRightPageContent(spread) {
   if (spread.isCover) {
     return `
       <div class="book-page__inner book-page__inner--text book-page__inner--cover-title">
-        <div class="book-page__scroll">
-          <header class="scene__header scene__header--cover">
-            <p class="scene__label">${escapeHtml(scene.label)}</p>
+        <div class="book-page__scroll book-page__desktop-copy">
+          <header class="scene__header scene__header--cover scene__header--cover-title-only">
             <h1 class="scene__title scene__title--cover-only">${escapeHtml(scene.title)}</h1>
-            <p class="scene__lede scene__lede--cover">${escapeHtml(scene.openingLine)}</p>
-            <p class="scene__detail scene__detail--cover">${escapeHtml(scene.summary)}</p>
           </header>
         </div>
+        ${renderMobileCombinedContent(spread)}
       </div>
     `;
   }
 
   return `
     <div class="book-page__inner book-page__inner--text" ${renderSceneStyle(scene)}>
-      <div class="book-page__scroll">
+      <div class="book-page__scroll book-page__desktop-copy">
         <header class="scene__header">
           <p class="scene__label">Story Page ${scene.page}</p>
           <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
@@ -1279,7 +1283,45 @@ function renderRightPageContent(spread) {
         </div>
         ${renderSceneInteraction(scene)}
       </div>
+      ${renderMobileCombinedContent(spread)}
     </div>
+  `;
+}
+
+function renderMobileCombinedContent(spread) {
+  const scene = spread.scene;
+
+  if (spread.isCover) {
+    return `
+      <section class="book-page__mobile-stack">
+        <div class="book-page__mobile-art">
+          ${renderArtSlot(scene)}
+        </div>
+        <div class="book-page__mobile-copy book-page__mobile-copy--cover">
+          <header class="scene__header scene__header--mobile-cover">
+            <h1 class="scene__title scene__title--cover-mobile">${escapeHtml(scene.title)}</h1>
+          </header>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="book-page__mobile-stack">
+      <div class="book-page__mobile-art">
+        ${renderArtSlot(scene)}
+      </div>
+      <div class="book-page__mobile-copy">
+        <header class="scene__header">
+          <p class="scene__label">Story Page ${scene.page}</p>
+          <h2 class="scene__title">${escapeHtml(scene.title)}</h2>
+        </header>
+        <div class="scene__body">
+          ${scene.blocks.map(renderBlock).join("")}
+        </div>
+        ${renderSceneInteraction(scene)}
+      </div>
+    </section>
   `;
 }
 
@@ -1465,13 +1507,15 @@ function toggleNarration() {
 }
 
 function updateSceneEffectState(page, isActive) {
-  const art = document.querySelector(`[data-art-scene="${page}"]`);
+  const artNodes = document.querySelectorAll(`[data-art-scene="${page}"]`);
 
-  if (!art) {
+  if (artNodes.length === 0) {
     return;
   }
 
-  art.classList.toggle("scene-art--effect-active", isActive);
+  artNodes.forEach((art) => {
+    art.classList.toggle("scene-art--effect-active", isActive);
+  });
 }
 
 function queueCurrentSceneEffect() {
@@ -1551,6 +1595,7 @@ async function syncNarration() {
 
       state.activeAudio = null;
       updateNarrationStatus("ended");
+      advanceSpreadIfPossible();
     },
     { once: true },
   );
@@ -1666,9 +1711,10 @@ function updateNarrationStatus(status) {
 
 function readNarrationPreference() {
   try {
-    return window.sessionStorage.getItem(NARRATION_STORAGE_KEY) === "true";
+    const saved = window.sessionStorage.getItem(NARRATION_STORAGE_KEY);
+    return saved === null ? true : saved === "true";
   } catch {
-    return false;
+    return true;
   }
 }
 
